@@ -62,8 +62,6 @@ export default async function CoursePage({ params }: CoursePageProps) {
             <MaterialCard
               key={material.id}
               material={material}
-              onVote={(value) => console.log("Vote:", value)}
-              onDownload={() => console.log("Download:", material.id)}
             />
           ))
         ) : (
