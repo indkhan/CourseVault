@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Download, Flag, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,30 @@ interface MaterialPageClientProps {
 
 export default function MaterialPageClient({ material }: MaterialPageClientProps) {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string>("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadUrl = async () => {
+      try {
+        setPreviewError("");
+        const url = await getFileUrl(material.storage_path);
+        if (!cancelled) {
+          setFileUrl(url);
+        }
+      } catch {
+        if (!cancelled) {
+          setPreviewError("Failed to load preview");
+        }
+      }
+    };
+
+    loadUrl();
+    return () => {
+      cancelled = true;
+    };
+  }, [material.storage_path]);
 
   const handleDownload = async () => {
     // Increment download count
@@ -51,14 +75,42 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
         <div className="lg:col-span-2">
           <Card className="border-border overflow-hidden">
             <CardContent className="p-0">
-              <div className="bg-secondary/50 aspect-[4/3] flex items-center justify-center">
-                <div className="text-center p-8">
-                  <FileText className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-                  <p className="text-muted-foreground">PDF Preview</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    (Preview would render here)
-                  </p>
-                </div>
+              <div className="bg-secondary/50 aspect-[4/3]">
+                {fileUrl ? (
+                  material.file_type?.startsWith("image/") ? (
+                    <img
+                      src={fileUrl}
+                      alt={material.file_name}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : material.file_type === "application/pdf" ? (
+                    <iframe
+                      src={fileUrl}
+                      className="w-full h-full"
+                      title={material.file_name}
+                    />
+                  ) : (
+                    <div className="h-full flex items-center justify-center">
+                      <div className="text-center p-8">
+                        <FileText className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+                        <p className="text-muted-foreground">Preview not available</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Use Download to open this file
+                        </p>
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  <div className="h-full flex items-center justify-center">
+                    <div className="text-center p-8">
+                      <FileText className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+                      <p className="text-muted-foreground">Loading preview…</p>
+                      {previewError ? (
+                        <p className="text-sm text-muted-foreground mt-1">{previewError}</p>
+                      ) : null}
+                    </div>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

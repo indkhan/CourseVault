@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { MaterialType, ExamType } from "@/types/database";
 import { revalidatePath } from "next/cache";
 
+ const MATERIALS_BUCKET = process.env.SUPABASE_MATERIALS_BUCKET ;
+
 export interface UploadMaterialData {
   id?: string;
   courseId: string;
@@ -79,7 +81,7 @@ export async function uploadFileToStorage(
   const filePath = `${user.id}/${materialId}.${fileExt}`;
 
   const { error: uploadError } = await supabase.storage
-    .from("materials")
+    .from(MATERIALS_BUCKET)
     .upload(filePath, file, {
       cacheControl: "3600",
       upsert: false,
@@ -96,9 +98,14 @@ export async function uploadFileToStorage(
 export async function getFileUrl(storagePath: string): Promise<string | null> {
   const supabase = await createClient();
 
-  const { data } = supabase.storage
-    .from("materials")
-    .getPublicUrl(storagePath);
+  const { data: signedData, error: signedError } = await supabase.storage
+    .from(MATERIALS_BUCKET)
+    .createSignedUrl(storagePath, 60 * 60);
 
+  if (!signedError && signedData?.signedUrl) {
+    return signedData.signedUrl;
+  }
+
+  const { data } = supabase.storage.from(MATERIALS_BUCKET).getPublicUrl(storagePath);
   return data?.publicUrl || null;
 }
