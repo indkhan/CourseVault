@@ -3,18 +3,34 @@
 import { useState } from "react";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { vote } from "@/lib/actions/votes";
 
 interface VoteControlsProps {
+  materialId: string;
   initialUpvotes: number;
   initialDownvotes: number;
+  initialUserVote?: 1 | -1 | null;
 }
 
-export default function VoteControls({ initialUpvotes, initialDownvotes }: VoteControlsProps) {
-  const [userVote, setUserVote] = useState<1 | -1 | null>(null);
+export default function VoteControls({ 
+  materialId,
+  initialUpvotes, 
+  initialDownvotes,
+  initialUserVote = null,
+}: VoteControlsProps) {
+  const [userVote, setUserVote] = useState<1 | -1 | null>(initialUserVote);
   const [upvotes, setUpvotes] = useState(initialUpvotes);
   const [downvotes, setDownvotes] = useState(initialDownvotes);
+  const [isVoting, setIsVoting] = useState(false);
 
-  const handleVote = (value: 1 | -1) => {
+  const handleVote = async (value: 1 | -1) => {
+    if (isVoting) return;
+
+    // Optimistic update
+    const prevUserVote = userVote;
+    const prevUpvotes = upvotes;
+    const prevDownvotes = downvotes;
+
     if (userVote === value) {
       // Remove vote
       setUserVote(null);
@@ -28,6 +44,18 @@ export default function VoteControls({ initialUpvotes, initialDownvotes }: VoteC
       setUserVote(value);
       if (value === 1) setUpvotes((prev) => prev + 1);
       else setDownvotes((prev) => prev + 1);
+    }
+
+    // Call backend
+    setIsVoting(true);
+    const result = await vote(materialId, value);
+    setIsVoting(false);
+
+    if (!result.success) {
+      // Revert on error
+      setUserVote(prevUserVote);
+      setUpvotes(prevUpvotes);
+      setDownvotes(prevDownvotes);
     }
   };
 

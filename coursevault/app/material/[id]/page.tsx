@@ -1,4 +1,4 @@
-import { MOCK_MATERIALS } from "@/lib/mock/materials";
+import { getMaterialById } from "@/lib/actions/materials";
 import MaterialPageClient from "@/components/MaterialPageClient";
 
 interface MaterialPageProps {
@@ -7,7 +7,7 @@ interface MaterialPageProps {
 
 export default async function MaterialPage({ params }: MaterialPageProps) {
   const { id } = await params;
-  const material = MOCK_MATERIALS.find((m) => m.id === id);
+  const material = await getMaterialById(id);
 
   if (!material) {
     return (
@@ -18,4 +18,4 @@ export default async function MaterialPage({ params }: MaterialPageProps) {
   }
 
   return <MaterialPageClient material={material} />;
- }
+}

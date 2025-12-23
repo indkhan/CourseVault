@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Settings, LogOut, LogIn } from "lucide-react";
+import { Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import UserNav from "@/components/UserNav";
 
 export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -50,12 +51,7 @@ export default function Header() {
               <Settings className="h-5 w-5" />
             </Link>
           </Button>
-          <Button variant="default" asChild>
-            <Link href="/auth">
-              <LogIn className="h-4 w-4 mr-2" />
-              Login
-            </Link>
-          </Button>
+          <UserNav />
         </div>
       </div>
     </header>

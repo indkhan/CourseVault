@@ -6,17 +6,20 @@ export interface Course {
 
 export interface Material {
   id: string;
-  fileName: string;
-  courseName: string;
-  courseId: string;
+  course_id: string;
+  uploader_id: string;
+  file_name: string;
+  file_type: string;
+  material_type: string;
+  exam_type?: string | null;
   semester: string;
-  materialType: string;
-  examType?: string;
-  description?: string;
-  fileType: string;
-  fileUrl?: string;
+  description?: string | null;
+  storage_path: string;
   upvotes: number;
   downvotes: number;
-  downloadCount?: number;
+  downloads: number;
+  created_at: string;
+  updated_at: string;
+  course_name: string;
 }
 

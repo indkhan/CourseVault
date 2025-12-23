@@ -1,8 +1,10 @@
-import { MOCK_COURSES } from "@/lib/mock/courses";
+import { getCoursesWithMaterialCount } from "@/lib/actions/courses";
 import CourseCard from "@/components/CourseCard";
 import SearchForm from "@/components/SearchForm";
 
-export default function Home() {
+export default async function Home() {
+  const courses = await getCoursesWithMaterialCount();
+
   return (
     <>
       {/* Hero Section */}
@@ -27,7 +29,7 @@ export default function Home() {
         <div className="page-container">
           <h2 className="text-xl font-semibold text-foreground mb-6">Browse Courses</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {MOCK_COURSES.map((course) => (
+            {courses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}
           </div>

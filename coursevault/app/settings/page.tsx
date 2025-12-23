@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, User, Shield, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, User, Shield, Trash2, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,20 +22,73 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { getUserSettings, updateUserSettings, deleteAccount } from "@/lib/actions/settings";
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [displayName, setDisplayName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
 
-  const userEmail = "student@uni-saarland.de";
+  useEffect(() => {
+    const loadSettings = async () => {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/auth?next=/settings");
+        return;
+      }
 
-  const handleSave = () => {
-    console.log("Settings saved");
+      const settings = await getUserSettings();
+      if (settings) {
+        setUserEmail(settings.email || "");
+        setDisplayName(settings.display_name || "");
+        setIsAnonymous(settings.is_anonymous ?? true);
+      }
+      setLoading(false);
+    };
+
+    loadSettings();
+  }, [router]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError("");
+    setSuccess(false);
+
+    const result = await updateUserSettings(displayName, isAnonymous);
+
+    if (result.success) {
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
+    } else {
+      setError(result.error || "Failed to save settings");
+    }
+
+    setSaving(false);
   };
 
-  const handleDeleteAccount = () => {
-    console.log("Account deleted");
+  const handleDeleteAccount = async () => {
+    const result = await deleteAccount();
+    if (result.success) {
+      router.push("/");
+      router.refresh();
+    } else {
+      setError(result.error || "Failed to delete account");
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="page-container py-8 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="page-container py-8">
@@ -91,8 +146,27 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              <Button onClick={handleSave} className="w-full sm:w-auto">
-                Save Changes
+              {error && (
+                <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20">
+                  <p className="text-sm text-destructive">{error}</p>
+                </div>
+              )}
+
+              {success && (
+                <div className="p-3 rounded-md bg-green-100 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+                  <p className="text-sm text-green-600 dark:text-green-400">Settings saved successfully!</p>
+                </div>
+              )}
+
+              <Button onClick={handleSave} className="w-full sm:w-auto" disabled={saving}>
+                {saving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save Changes"
+                )}
               </Button>
             </CardContent>
           </Card>

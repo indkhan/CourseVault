@@ -8,6 +8,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Material } from "@/types";
 import VoteControls from "@/components/VoteControls";
 import ReportModal from "@/components/ReportModal";
+import { incrementDownloadCount } from "@/lib/actions/materials";
+import { getFileUrl } from "@/lib/actions/upload";
+import { createReport } from "@/lib/actions/reports";
 
 interface MaterialPageClientProps {
   material: Material;
@@ -16,12 +19,19 @@ interface MaterialPageClientProps {
 export default function MaterialPageClient({ material }: MaterialPageClientProps) {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
-  const handleDownload = () => {
-    console.log("Download:", material.id);
+  const handleDownload = async () => {
+    // Increment download count
+    await incrementDownloadCount(material.id);
+
+    // Get file URL and trigger download
+    const url = await getFileUrl(material.storage_path);
+    if (url) {
+      window.open(url, "_blank");
+    }
   };
 
-  const handleReport = (reason: string, comment: string) => {
-    console.log("Report:", reason, comment);
+  const handleReport = async (reason: string, comment: string) => {
+    await createReport(material.id, reason, comment);
     setIsReportModalOpen(false);
   };
 
@@ -29,11 +39,11 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
     <div className="page-container py-8">
       {/* Back Link */}
       <Link 
-        href={`/course/${material.courseId}`}
+        href={`/course/${material.course_id}`}
         className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
       >
         <ArrowLeft className="h-4 w-4" />
-        <span className="text-sm">Back to {material.courseName}</span>
+        <span className="text-sm">Back to {material.course_name}</span>
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -59,17 +69,17 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
           <Card className="border-border">
             <CardContent className="p-6">
               <h1 className="text-xl font-semibold text-foreground mb-4">
-                {material.fileName}
+                {material.file_name}
               </h1>
 
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Course</span>
                   <Link 
-                    href={`/course/${material.courseId}`}
+                    href={`/course/${material.course_id}`}
                     className="text-foreground hover:text-primary transition-colors"
                   >
-                    {material.courseName}
+                    {material.course_name}
                   </Link>
                 </div>
                 <div className="flex justify-between">
@@ -78,19 +88,19 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Type</span>
-                  <span className="badge-material capitalize">{material.materialType}</span>
+                  <span className="badge-material capitalize">{material.material_type}</span>
                 </div>
-                {material.examType && (
+                {material.exam_type && (
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Exam Type</span>
                     <span className="badge-material bg-accent text-accent-foreground capitalize">
-                      {material.examType}
+                      {material.exam_type}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Downloads</span>
-                  <span className="text-foreground">{material.downloadCount || 0}</span>
+                  <span className="text-foreground">{material.downloads || 0}</span>
                 </div>
               </div>
 
@@ -106,6 +116,7 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
 
           {/* Vote Controls */}
           <VoteControls 
+            materialId={material.id}
             initialUpvotes={material.upvotes}
             initialDownvotes={material.downvotes}
           />
@@ -132,7 +143,7 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
         onSubmit={handleReport}
-        materialName={material.fileName}
+        materialName={material.file_name}
       />
     </div>
   );

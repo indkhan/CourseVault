@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { MOCK_MATERIALS } from "@/lib/mock/materials";
+import { getMaterials } from "@/lib/actions/materials";
 import FilterSidebar from "@/components/FilterSidebar";
 import MaterialCard from "@/components/MaterialCard";
 
@@ -10,8 +10,8 @@ interface SearchPageProps {
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
   const query = params.q || "";
+  const materials = await getMaterials();
 
-  // Render full mock dataset - filtering is UI-only
   return (
     <div className="page-container py-8">
       {/* Search Header */}
@@ -22,7 +22,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         </div>
         <h1 className="text-2xl font-semibold text-foreground">"{query}"</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {MOCK_MATERIALS.length} {MOCK_MATERIALS.length === 1 ? 'result' : 'results'} found
+          {materials.length} {materials.length === 1 ? 'result' : 'results'} found
         </p>
       </div>
 
@@ -32,8 +32,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
         {/* Results */}
         <div className="flex-1 space-y-4">
-          {MOCK_MATERIALS.length > 0 ? (
-            MOCK_MATERIALS.map((material) => (
+          {materials.length > 0 ? (
+            materials.map((material) => (
               <MaterialCard
                 key={material.id}
                 material={material}

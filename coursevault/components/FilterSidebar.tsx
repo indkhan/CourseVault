@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Select,
@@ -9,9 +10,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { MOCK_COURSES } from "@/lib/mock/courses";
+import { getCourses } from "@/lib/actions/courses";
 
-const SEMESTERS = ["WS24", "SS24", "WS23", "SS23", "WS22", "SS22"];
+const SEMESTERS = ["WS26", "SS26", "WS25", "SS25", "WS24", "SS24"];
 const MATERIAL_TYPES = ["notes", "slides", "exam", "cheatsheet", "assignment", "code", "other"];
 const FILE_TYPES = ["pdf", "image", "document", "code", "other"];
 const EXAM_TYPES = ["final", "midterm", "quiz", "assignment", "unknown"];
@@ -25,6 +26,15 @@ const SORT_OPTIONS = [
 export default function FilterSidebar() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [courses, setCourses] = useState<Array<{ id: string; name: string }>>([]);
+
+  useEffect(() => {
+    const loadCourses = async () => {
+      const data = await getCourses();
+      setCourses((data || []).map((c) => ({ id: c.id, name: c.name })));
+    };
+    loadCourses();
+  }, []);
 
   const selectedCourse = searchParams.get("course") || "all";
   const selectedSemester = searchParams.get("semester") || "all";
@@ -53,7 +63,7 @@ export default function FilterSidebar() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Courses</SelectItem>
-            {MOCK_COURSES.map((course) => (
+            {courses.map((course) => (
               <SelectItem key={course.id} value={course.id}>
                 {course.name}
               </SelectItem>

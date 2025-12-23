@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MOCK_COURSES } from "@/lib/mock/courses";
-import { MOCK_MATERIALS } from "@/lib/mock/materials";
+import { getCourseById } from "@/lib/actions/courses";
+import { getMaterialsByCourse } from "@/lib/actions/materials";
 import MaterialCard from "@/components/MaterialCard";
 import CourseFilters from "@/components/CourseFilters";
 
@@ -12,8 +12,8 @@ interface CoursePageProps {
 
 export default async function CoursePage({ params }: CoursePageProps) {
   const { id } = await params;
-  const course = MOCK_COURSES.find((c) => c.id === id);
-  const courseMaterials = MOCK_MATERIALS.filter((m) => m.courseId === id);
+  const course = await getCourseById(id);
+  const courseMaterials = await getMaterialsByCourse(id);
 
   if (!course) {
     return (
@@ -41,7 +41,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
         </h1>
         <div className="flex items-center gap-2 mt-2 text-muted-foreground">
           <FileText className="h-4 w-4" />
-          <span>{course.materialCount} materials</span>
+          <span>{courseMaterials.length} materials</span>
         </div>
       </div>
 

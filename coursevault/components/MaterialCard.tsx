@@ -29,7 +29,7 @@ export default function MaterialCard({
   const [upvotes, setUpvotes] = useState(material.upvotes);
   const [downvotes, setDownvotes] = useState(material.downvotes);
 
-  const FileIcon = getFileIcon(material.fileType);
+  const FileIcon = getFileIcon(material.file_type);
 
   const handleVote = (value: 1 | -1) => {
     if (userVote === value) {
@@ -65,16 +65,16 @@ export default function MaterialCard({
           {/* Content */}
           <div className="flex-1 min-w-0">
             <Link href={`/material/${material.id}`} className="hover:underline">
-              <h3 className="font-medium text-foreground truncate">{material.fileName}</h3>
+              <h3 className="font-medium text-foreground truncate">{material.file_name}</h3>
             </Link>
             
             <div className="flex flex-wrap items-center gap-2 mt-2">
-              <span className="text-sm text-muted-foreground">{material.courseName}</span>
+              <span className="text-sm text-muted-foreground">{material.course_name}</span>
               <span className="text-muted-foreground">•</span>
               <span className="badge-material">{material.semester}</span>
-              <span className="badge-material">{material.materialType}</span>
-              {material.examType && (
-                <span className="badge-material bg-accent text-accent-foreground">{material.examType}</span>
+              <span className="badge-material">{material.material_type}</span>
+              {material.exam_type && (
+                <span className="badge-material bg-accent text-accent-foreground">{material.exam_type}</span>
               )}
             </div>
 

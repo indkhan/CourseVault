@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Upload } from "lucide-react";
+import { ArrowLeft, Upload, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -15,9 +16,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import FileUploader from "@/components/FileUploader";
-import { MOCK_COURSES } from "@/lib/mock/courses";
+import { getCourses } from "@/lib/actions/courses";
+import { createMaterial, uploadFileToStorage } from "@/lib/actions/upload";
 
-const SEMESTERS = ["WS24", "SS24", "WS23", "SS23", "WS22", "SS22"];
+function buildSemesters(latestYear: number): string[] {
+  const out: string[] = [];
+  for (let year = latestYear; year >= 2024; year -= 1) {
+    const yy = String(year).slice(-2);
+    out.push(`WS${yy}`);
+    out.push(`SS${yy}`);
+  }
+  return out;
+}
+
+const SEMESTERS = buildSemesters(2026);
 const MATERIAL_TYPES = [
   { value: "notes", label: "Notes" },
   { value: "slides", label: "Slides" },
@@ -37,6 +49,10 @@ const EXAM_TYPES = [
 
 export default function UploadPage() {
   const router = useRouter();
+  const [authChecking, setAuthChecking] = useState(true);
+  const [courses, setCourses] = useState<Array<{ id: string; name: string }>>([]);
+  const [coursesLoading, setCoursesLoading] = useState(true);
+  const [coursesError, setCoursesError] = useState<string>("");
   
   const [file, setFile] = useState<File | null>(null);
   const [courseId, setCourseId] = useState("");
@@ -45,23 +61,110 @@ export default function UploadPage() {
   const [examType, setExamType] = useState("");
   const [description, setDescription] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string>("");
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/auth?next=/upload");
+        return;
+      }
+      setAuthChecking(false);
+    };
+    checkAuth();
+  }, [router]);
+
+  useEffect(() => {
+    if (authChecking) return;
+
+    let cancelled = false;
+    const load = async () => {
+      try {
+        setCoursesLoading(true);
+        setCoursesError("");
+        const data = await getCourses();
+        if (!cancelled) {
+          setCourses((data || []).map((c) => ({ id: c.id, name: c.name })));
+        }
+      } catch {
+        if (!cancelled) {
+          setCoursesError("Failed to load courses");
+        }
+      } finally {
+        if (!cancelled) {
+          setCoursesLoading(false);
+        }
+      }
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [authChecking]);
+
+  if (authChecking) {
+    return (
+      <div className="page-container py-8 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   const showExamType = materialType === "exam";
   const isFormValid = file && courseId && semester && materialType && (!showExamType || examType);
 
+  const courseSelectPlaceholder = (() => {
+    if (coursesLoading) return "Loading courses...";
+    if (coursesError) return "Failed to load courses";
+    if (!courses.length) return "No courses available";
+    return "Select a course";
+  })();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    setUploadError("");
+
     if (!isFormValid) return;
+    if (!file) return;
 
     setIsUploading(true);
 
-    // Simulate upload - UI only
-    setTimeout(() => {
-      setIsUploading(false);
-      console.log("Upload complete");
+    try {
+      const materialId = crypto.randomUUID();
+
+      const uploadRes = await uploadFileToStorage(file, materialId);
+      if (!uploadRes.success || !uploadRes.path) {
+        setUploadError(uploadRes.error || "Failed to upload file");
+        return;
+      }
+
+      const createRes = await createMaterial({
+        id: materialId,
+        courseId,
+        fileName: file.name,
+        fileType: file.type || "application/octet-stream",
+        materialType: materialType as any,
+        examType: showExamType ? (examType as any) : null,
+        semester,
+        description: description || undefined,
+        storagePath: uploadRes.path,
+      });
+
+      if (!createRes.success) {
+        setUploadError(createRes.error || "Failed to create material record");
+        return;
+      }
+
       router.push("/");
-    }, 2000);
+      router.refresh();
+    } catch {
+      setUploadError("Upload failed");
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -91,24 +194,27 @@ export default function UploadPage() {
           {/* Course */}
           <div className="space-y-2">
             <Label htmlFor="course">Course</Label>
-            <Select value={courseId} onValueChange={setCourseId}>
+            <Select value={courseId} onValueChange={setCourseId} modal={false}>
               <SelectTrigger id="course">
-                <SelectValue placeholder="Select a course" />
+                <SelectValue placeholder={courseSelectPlaceholder} />
               </SelectTrigger>
               <SelectContent>
-                {MOCK_COURSES.map((course) => (
+                {courses.map((course) => (
                   <SelectItem key={course.id} value={course.id}>
                     {course.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            {coursesError && (
+              <p className="text-sm text-destructive">{coursesError}</p>
+            )}
           </div>
 
           {/* Semester */}
           <div className="space-y-2">
             <Label htmlFor="semester">Semester</Label>
-            <Select value={semester} onValueChange={setSemester}>
+            <Select value={semester} onValueChange={setSemester} modal={false}>
               <SelectTrigger id="semester">
                 <SelectValue placeholder="Select semester" />
               </SelectTrigger>
@@ -125,7 +231,7 @@ export default function UploadPage() {
           {/* Material Type */}
           <div className="space-y-2">
             <Label htmlFor="materialType">Material Type</Label>
-            <Select value={materialType} onValueChange={setMaterialType}>
+            <Select value={materialType} onValueChange={setMaterialType} modal={false}>
               <SelectTrigger id="materialType">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
@@ -143,7 +249,7 @@ export default function UploadPage() {
           {showExamType && (
             <div className="space-y-2 animate-fade-in">
               <Label htmlFor="examType">Exam Type</Label>
-              <Select value={examType} onValueChange={setExamType}>
+              <Select value={examType} onValueChange={setExamType} modal={false}>
                 <SelectTrigger id="examType">
                   <SelectValue placeholder="Select exam type" />
                 </SelectTrigger>
@@ -176,6 +282,9 @@ export default function UploadPage() {
           </div>
 
           {/* Submit */}
+          {uploadError && (
+            <p className="text-sm text-destructive">{uploadError}</p>
+          )}
           <Button 
             type="submit" 
             className="w-full" 
