@@ -4,16 +4,44 @@ import { createClient } from "@/lib/supabase/server";
 import { Material, MaterialWithCourse, MaterialWithVote } from "@/types/database";
 import { revalidatePath } from "next/cache";
 
-export async function getMaterials(): Promise<MaterialWithCourse[]> {
+export async function getMaterials({
+  limit = 50,
+  searchQuery = "",
+  offset = 0,
+}: { limit?: number; searchQuery?: string; offset?: number } = {}): Promise<MaterialWithCourse[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("materials")
-    .select(`
-      *,
+    .select(
+      `
+      id,
+      course_id,
+      file_name,
+      file_type,
+      material_type,
+      exam_type,
+      semester,
+      description,
+      storage_path,
+      upvotes,
+      downvotes,
+      downloads,
+      created_at,
       courses!inner(name)
-    `)
-    .order("created_at", { ascending: false });
+    `
+    , { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (searchQuery) {
+    const term = `%${searchQuery}%`;
+    query = query.or(
+      `file_name.ilike.${term},description.ilike.${term},courses.name.ilike.${term}`
+    );
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     console.error("Error fetching materials:", error);
@@ -26,16 +54,35 @@ export async function getMaterials(): Promise<MaterialWithCourse[]> {
   }));
 }
 
-export async function getMaterialsByCourse(courseId: string): Promise<MaterialWithCourse[]> {
+export async function getMaterialsByCourse(
+  courseId: string,
+  limit = 50,
+  offset = 0
+): Promise<MaterialWithCourse[]> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("materials")
-    .select(`
-      *,
+    .select(
+      `
+      id,
+      course_id,
+      file_name,
+      file_type,
+      material_type,
+      exam_type,
+      semester,
+      description,
+      storage_path,
+      upvotes,
+      downvotes,
+      downloads,
+      created_at,
       courses!inner(name)
-    `)
-    .eq("course_id", courseId);
+    `
+    )
+    .eq("course_id", courseId)
+    .range(offset, offset + limit - 1);
 
   if (error) {
     console.error("Error fetching materials by course:", error);
@@ -63,14 +110,23 @@ export async function getMaterialById(id: string): Promise<MaterialWithCourse | 
     .eq("id", id)
     .single();
 
-  if (error) {
+  if (error || !data?.course_id) {
     console.error("Error fetching material:", error);
     return null;
   }
 
+  const { courses, ...rest } = data;
+
   return {
-    ...data,
-    course_name: data.courses.name,
+    ...rest,
+    course_id: data.course_id ?? "",
+    uploader_id: data.uploader_id ?? "",
+    created_at: data.created_at ?? "",
+    updated_at: data.updated_at ?? "",
+    upvotes: data.upvotes ?? 0,
+    downvotes: data.downvotes ?? 0,
+    downloads: data.downloads ?? 0,
+    course_name: courses?.name ?? "",
   };
 }
 
@@ -89,7 +145,7 @@ export async function getMaterialWithUserVote(
     .eq("id", materialId)
     .single();
 
-  if (materialError || !material) {
+  if (materialError || !material || !material.course_id) {
     console.error("Error fetching material:", materialError);
     return null;
   }
@@ -106,9 +162,18 @@ export async function getMaterialWithUserVote(
     userVote = voteData?.value || null;
   }
 
+  const { courses, ...rest } = material;
+
   return {
-    ...material,
-    course_name: material.courses.name,
+    ...rest,
+    course_id: material.course_id ?? "",
+    uploader_id: material.uploader_id ?? "",
+    created_at: material.created_at ?? "",
+    updated_at: material.updated_at ?? "",
+    upvotes: material.upvotes ?? 0,
+    downvotes: material.downvotes ?? 0,
+    downloads: material.downloads ?? 0,
+    course_name: courses?.name ?? "",
     user_vote: userVote,
   };
 }

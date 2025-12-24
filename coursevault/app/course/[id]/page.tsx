@@ -3,8 +3,8 @@ import { ArrowLeft, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCourseById } from "@/lib/actions/courses";
 import { getMaterialsByCourse } from "@/lib/actions/materials";
-import MaterialCard from "@/components/MaterialCard";
 import CourseFilters from "@/components/CourseFilters";
+import InfiniteMaterialsList from "@/components/InfiniteMaterialsList";
 
 interface CoursePageProps {
   params: Promise<{ id: string }>;
@@ -13,7 +13,7 @@ interface CoursePageProps {
 export default async function CoursePage({ params }: CoursePageProps) {
   const { id } = await params;
   const course = await getCourseById(id);
-  const courseMaterials = await getMaterialsByCourse(id);
+  const courseMaterials = await getMaterialsByCourse(id, 20, 0);
 
   if (!course) {
     return (
@@ -56,27 +56,24 @@ export default async function CoursePage({ params }: CoursePageProps) {
       </div>
 
       {/* Materials List */}
-      <div className="space-y-4">
-        {courseMaterials.length > 0 ? (
-          courseMaterials.map((material) => (
-            <MaterialCard
-              key={material.id}
-              material={material}
-            />
-          ))
-        ) : (
-          <div className="text-center py-16">
-            <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium text-foreground">No materials found</h3>
-            <p className="text-muted-foreground mt-1">
-              Be the first to upload materials for this course!
-            </p>
-            <Button className="mt-4" asChild>
-              <Link href="/upload">Upload Material</Link>
-            </Button>
-          </div>
-        )}
-      </div>
+      {courseMaterials.length > 0 ? (
+        <InfiniteMaterialsList
+          initialItems={courseMaterials}
+          fetchUrl={`/api/courses/${id}/materials`}
+          pageSize={20}
+        />
+      ) : (
+        <div className="text-center py-16 space-y-3">
+          <FileText className="h-12 w-12 mx-auto text-muted-foreground" />
+          <h3 className="text-lg font-medium text-foreground">No materials found</h3>
+          <p className="text-muted-foreground">
+            Be the first to upload materials for this course!
+          </p>
+          <Button className="mt-2" asChild>
+            <Link href="/upload">Upload Material</Link>
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { getMaterials } from "@/lib/actions/materials";
 import FilterSidebar from "@/components/FilterSidebar";
-import MaterialCard from "@/components/MaterialCard";
+import InfiniteMaterialsList from "@/components/InfiniteMaterialsList";
 
 interface SearchPageProps {
   searchParams: Promise<{ q?: string }>;
@@ -10,7 +10,7 @@ interface SearchPageProps {
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
   const query = params.q || "";
-  const materials = await getMaterials();
+  const materials = await getMaterials({ searchQuery: query, limit: 20, offset: 0 });
 
   return (
     <div className="page-container py-8">
@@ -31,24 +31,22 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <FilterSidebar />
 
         {/* Results */}
-        <div className="flex-1 space-y-4">
-          {materials.length > 0 ? (
-            materials.map((material) => (
-              <MaterialCard
-                key={material.id}
-                material={material}
-              />
-            ))
-          ) : (
-            <div className="text-center py-16">
-              <Search className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium text-foreground">No results found</h3>
-              <p className="text-muted-foreground mt-1">
-                Try adjusting your search or filters
-              </p>
-            </div>
-          )}
-        </div>
+        {materials.length > 0 ? (
+          <InfiniteMaterialsList
+            initialItems={materials}
+            fetchUrl="/api/materials"
+            query={query}
+            pageSize={20}
+          />
+        ) : (
+          <div className="flex-1 text-center py-16">
+            <Search className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-lg font-medium text-foreground">No results found</h3>
+            <p className="text-muted-foreground mt-1">
+              Try adjusting your search or filters
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

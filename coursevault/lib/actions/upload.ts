@@ -2,9 +2,10 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { MaterialType, ExamType } from "@/types/database";
+import type { Database } from "@/types/supabase";
 import { revalidatePath } from "next/cache";
 
- const MATERIALS_BUCKET = process.env.SUPABASE_MATERIALS_BUCKET ;
+const MATERIALS_BUCKET = process.env.SUPABASE_MATERIALS_BUCKET || "materials";
 
 export interface UploadMaterialData {
   id?: string;
@@ -31,23 +32,27 @@ export async function createMaterial(
     return { success: false, error: "Not authenticated" };
   }
 
+  const materialId = data.id ?? crypto.randomUUID();
+
+  const insertPayload: Database["public"]["Tables"]["materials"]["Insert"] = {
+    id: materialId,
+    course_id: data.courseId,
+    uploader_id: user.id,
+    file_name: data.fileName,
+    file_type: data.fileType,
+    material_type: data.materialType,
+    exam_type: data.examType || null,
+    semester: data.semester,
+    description: data.description || null,
+    storage_path: data.storagePath,
+    upvotes: 0,
+    downvotes: 0,
+    downloads: 0,
+  };
+
   const { data: material, error } = await supabase
     .from("materials")
-    .insert({
-      id: data.id,
-      course_id: data.courseId,
-      uploader_id: user.id,
-      file_name: data.fileName,
-      file_type: data.fileType,
-      material_type: data.materialType,
-      exam_type: data.examType || null,
-      semester: data.semester,
-      description: data.description || null,
-      storage_path: data.storagePath,
-      upvotes: 0,
-      downvotes: 0,
-      downloads: 0,
-    })
+    .insert(insertPayload)
     .select()
     .single();
 
@@ -98,12 +103,16 @@ export async function uploadFileToStorage(
 export async function getFileUrl(storagePath: string): Promise<string | null> {
   const supabase = await createClient();
 
-  const { data: signedData, error: signedError } = await supabase.storage
-    .from(MATERIALS_BUCKET)
-    .createSignedUrl(storagePath, 60 * 60);
+  const isPublicBucket = process.env.NEXT_PUBLIC_SUPABASE_MATERIALS_PUBLIC === "true";
 
-  if (!signedError && signedData?.signedUrl) {
-    return signedData.signedUrl;
+  if (!isPublicBucket) {
+    const { data: signedData, error: signedError } = await supabase.storage
+      .from(MATERIALS_BUCKET)
+      .createSignedUrl(storagePath, 60 * 60);
+
+    if (!signedError && signedData?.signedUrl) {
+      return signedData.signedUrl;
+    }
   }
 
   const { data } = supabase.storage.from(MATERIALS_BUCKET).getPublicUrl(storagePath);
