@@ -25,9 +25,9 @@ export default function Header() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-sm">UC</span>
+            <span className="text-primary-foreground font-bold text-sm">CV</span>
           </div>
-          <span className="font-semibold text-foreground hidden sm:inline">UniCourse</span>
+          <span className="font-semibold text-foreground hidden sm:inline">CourseVault</span>
         </Link>
 
         {/* Search Bar */}

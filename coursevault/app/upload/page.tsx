@@ -194,7 +194,7 @@ export default function UploadPage() {
           {/* Course */}
           <div className="space-y-2">
             <Label htmlFor="course">Course</Label>
-            <Select value={courseId} onValueChange={setCourseId} modal={false}>
+            <Select value={courseId} onValueChange={setCourseId}>
               <SelectTrigger id="course">
                 <SelectValue placeholder={courseSelectPlaceholder} />
               </SelectTrigger>
@@ -214,7 +214,7 @@ export default function UploadPage() {
           {/* Semester */}
           <div className="space-y-2">
             <Label htmlFor="semester">Semester</Label>
-            <Select value={semester} onValueChange={setSemester} modal={false}>
+            <Select value={semester} onValueChange={setSemester}>
               <SelectTrigger id="semester">
                 <SelectValue placeholder="Select semester" />
               </SelectTrigger>
@@ -231,7 +231,7 @@ export default function UploadPage() {
           {/* Material Type */}
           <div className="space-y-2">
             <Label htmlFor="materialType">Material Type</Label>
-            <Select value={materialType} onValueChange={setMaterialType} modal={false}>
+            <Select value={materialType} onValueChange={setMaterialType}>
               <SelectTrigger id="materialType">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
@@ -249,7 +249,7 @@ export default function UploadPage() {
           {showExamType && (
             <div className="space-y-2 animate-fade-in">
               <Label htmlFor="examType">Exam Type</Label>
-              <Select value={examType} onValueChange={setExamType} modal={false}>
+              <Select value={examType} onValueChange={setExamType}>
                 <SelectTrigger id="examType">
                   <SelectValue placeholder="Select exam type" />
                 </SelectTrigger>

@@ -38,7 +38,7 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-6 space-y-2">
               <li>Provide and maintain our service</li>
               <li>Process and display uploaded materials</li>
-              <li>Improve user experience</li>
+              <li>Improve user experience and platform performance</li>
               <li>Respond to your inquiries and support requests</li>
             </ul>
           </section>
@@ -48,7 +48,15 @@ export default function PrivacyPage() {
             <p>
               We implement appropriate technical and organizational measures to protect your 
               personal information. However, no method of transmission over the internet is 
-              100% secure.
+              100% secure. We encourage you to use strong passwords and keep your account details safe.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-foreground mt-8 mb-4">Data Retention</h2>
+            <p>
+              We retain your information for as long as your account is active or as needed to provide 
+              services and meet legal obligations. You may request deletion of your account data at any time.
             </p>
           </section>
 
@@ -56,8 +64,8 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-semibold text-foreground mt-8 mb-4">Contact Us</h2>
             <p>
               If you have questions about this Privacy Policy, please contact us at 
-              <a href="mailto:privacy@unicourse.edu" className="text-primary hover:underline ml-1">
-                privacy@unicourse.edu
+              <a href="mailto:uskh00001@uni-saarland.de" className="text-primary hover:underline ml-1">
+                uskh00001@uni-saarland.de
               </a>
             </p>
           </section>

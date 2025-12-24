@@ -67,8 +67,8 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-foreground mt-8 mb-4">Contact Us</h2>
             <p>
               If you have questions about these Terms of Service, please contact us at 
-              <a href="mailto:legal@unicourse.edu" className="text-primary hover:underline ml-1">
-                legal@unicourse.edu
+              <a href="mailto:uskh00001@uni-saarland.de" className="text-primary hover:underline ml-1">
+                uskh00001@uni-saarland.de
               </a>
             </p>
           </section>

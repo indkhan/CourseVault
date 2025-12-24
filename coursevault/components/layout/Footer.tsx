@@ -6,14 +6,14 @@ export default function Footer() {
       <div className="page-container py-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-            <span>© {new Date().getFullYear()} UniCourse</span>
+            <span>© {new Date().getFullYear()} CourseVault</span>
             <span className="hidden sm:inline">•</span>
             <span>Student-uploaded content</span>
           </div>
           
           <div className="flex items-center gap-4">
             <a 
-              href="mailto:takedown@unicourse.edu" 
+              href="mailto:uskh00001@uni-saarland.de" 
               className="hover:text-foreground transition-colors"
             >
               Takedown Request
