@@ -156,6 +156,15 @@
     @apply p-2 rounded-md transition-colors duration-150 flex items-center gap-1.5 text-sm font-medium;
   }
 
+  .vote-icon {
+    @apply inline-flex items-center justify-center;
+  }
+
+  .vote-icon-active {
+    background-color: transparent;
+    color: hsl(var(--destructive));
+  }
+
   .vote-up {
     color: hsl(var(--muted-foreground));
   }
@@ -167,7 +176,7 @@
 
   .vote-up-active {
     color: hsl(var(--success));
-    background-color: hsl(var(--success) / 0.1);
+    background-color: transparent;
   }
 
   .vote-down {
@@ -181,7 +190,7 @@
 
   .vote-down-active {
     color: hsl(var(--destructive));
-    background-color: hsl(var(--destructive) / 0.1);
+    background-color: transparent;
   }
 
   .badge-material {

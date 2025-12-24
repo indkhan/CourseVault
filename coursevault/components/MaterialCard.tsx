@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ThumbsUp, ThumbsDown, Download, FileText, FileImage, FileCode, File } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Material } from "@/types";
+import { getUserVote, vote } from "@/lib/actions/votes";
 
 interface MaterialCardProps {
   material: Material;
@@ -25,13 +27,36 @@ export default function MaterialCard({
   onVote,
   onDownload,
 }: MaterialCardProps) {
+  const router = useRouter();
   const [userVote, setUserVote] = useState<1 | -1 | null>(null);
   const [upvotes, setUpvotes] = useState(material.upvotes);
   const [downvotes, setDownvotes] = useState(material.downvotes);
+  const [isVoting, setIsVoting] = useState(false);
 
   const FileIcon = getFileIcon(material.file_type);
 
-  const handleVote = (value: 1 | -1) => {
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const v = await getUserVote(material.id);
+      if (cancelled) return;
+      setUserVote(v === 1 ? 1 : v === -1 ? -1 : null);
+      setUpvotes(material.upvotes);
+      setDownvotes(material.downvotes);
+    };
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [material.id, material.upvotes, material.downvotes]);
+
+  const handleVote = async (value: 1 | -1) => {
+    if (isVoting) return;
+
+    const prevUserVote = userVote;
+    const prevUpvotes = upvotes;
+    const prevDownvotes = downvotes;
+
     if (userVote === value) {
       // Remove vote
       setUserVote(null);
@@ -46,7 +71,20 @@ export default function MaterialCard({
       if (value === 1) setUpvotes((prev) => prev + 1);
       else setDownvotes((prev) => prev + 1);
     }
+
+    setIsVoting(true);
+    const result = await vote(material.id, value);
+    setIsVoting(false);
+
+    if (!result.success) {
+      setUserVote(prevUserVote);
+      setUpvotes(prevUpvotes);
+      setDownvotes(prevDownvotes);
+      return;
+    }
+
     onVote?.(value);
+    router.refresh();
   };
 
   const handleDownload = () => {
@@ -89,14 +127,18 @@ export default function MaterialCard({
                   onClick={() => handleVote(1)}
                   className={`vote-button ${userVote === 1 ? 'vote-up-active' : 'vote-up'}`}
                 >
-                  <ThumbsUp className="h-4 w-4" />
+                  <span className={`vote-icon ${userVote === 1 ? "vote-icon-active" : ""}`}>
+                    <ThumbsUp className="h-4 w-4" />
+                  </span>
                   <span>{upvotes}</span>
                 </button>
                 <button
                   onClick={() => handleVote(-1)}
                   className={`vote-button ${userVote === -1 ? 'vote-down-active' : 'vote-down'}`}
                 >
-                  <ThumbsDown className="h-4 w-4" />
+                  <span className={`vote-icon ${userVote === -1 ? "vote-icon-active" : ""}`}>
+                    <ThumbsDown className="h-4 w-4" />
+                  </span>
                   <span>{downvotes}</span>
                 </button>
               </div>

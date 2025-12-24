@@ -11,6 +11,7 @@ import ReportModal from "@/components/ReportModal";
 import { incrementDownloadCount } from "@/lib/actions/materials";
 import { getFileUrl } from "@/lib/actions/upload";
 import { createReport } from "@/lib/actions/reports";
+import { getUserVote } from "@/lib/actions/votes";
 
 interface MaterialPageClientProps {
   material: Material;
@@ -20,6 +21,7 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string>("");
+  const [initialUserVote, setInitialUserVote] = useState<1 | -1 | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,6 +44,19 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
       cancelled = true;
     };
   }, [material.storage_path]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadVote = async () => {
+      const v = await getUserVote(material.id);
+      if (cancelled) return;
+      setInitialUserVote(v === 1 ? 1 : v === -1 ? -1 : null);
+    };
+    loadVote();
+    return () => {
+      cancelled = true;
+    };
+  }, [material.id]);
 
   const handleDownload = async () => {
     // Increment download count
@@ -171,6 +186,7 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
             materialId={material.id}
             initialUpvotes={material.upvotes}
             initialDownvotes={material.downvotes}
+            initialUserVote={initialUserVote}
           />
 
           {/* Actions */}

@@ -67,14 +67,18 @@ export default function VoteControls({
             onClick={() => handleVote(1)}
             className={`vote-button ${userVote === 1 ? 'vote-up-active' : 'vote-up'}`}
           >
-            <ThumbsUp className="h-5 w-5" />
+            <span className={`vote-icon ${userVote === 1 ? "vote-icon-active" : ""}`}>
+              <ThumbsUp className="h-5 w-5" />
+            </span>
             <span className="text-base">{upvotes}</span>
           </button>
           <button
             onClick={() => handleVote(-1)}
             className={`vote-button ${userVote === -1 ? 'vote-down-active' : 'vote-down'}`}
           >
-            <ThumbsDown className="h-5 w-5" />
+            <span className={`vote-icon ${userVote === -1 ? "vote-icon-active" : ""}`}>
+              <ThumbsDown className="h-5 w-5" />
+            </span>
             <span className="text-base">{downvotes}</span>
           </button>
         </div>
