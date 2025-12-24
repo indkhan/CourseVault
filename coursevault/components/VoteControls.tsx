@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { vote } from "@/lib/actions/votes";
@@ -22,6 +22,15 @@ export default function VoteControls({
   const [upvotes, setUpvotes] = useState(initialUpvotes);
   const [downvotes, setDownvotes] = useState(initialDownvotes);
   const [isVoting, setIsVoting] = useState(false);
+
+  useEffect(() => {
+    setUserVote(initialUserVote);
+  }, [initialUserVote]);
+
+  useEffect(() => {
+    setUpvotes(initialUpvotes);
+    setDownvotes(initialDownvotes);
+  }, [initialUpvotes, initialDownvotes]);
 
   const handleVote = async (value: 1 | -1) => {
     if (isVoting) return;
