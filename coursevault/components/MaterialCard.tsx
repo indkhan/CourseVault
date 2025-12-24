@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Material } from "@/types";
 import { getUserVote, vote } from "@/lib/actions/votes";
+import { createClient } from "@/lib/supabase/client";
 
 interface MaterialCardProps {
   material: Material;
@@ -32,11 +33,21 @@ export default function MaterialCard({
   const [upvotes, setUpvotes] = useState(material.upvotes);
   const [downvotes, setDownvotes] = useState(material.downvotes);
   const [isVoting, setIsVoting] = useState(false);
+  const [isAuthed, setIsAuthed] = useState<boolean | null>(null);
 
   const FileIcon = getFileIcon(material.file_type);
 
   useEffect(() => {
     let cancelled = false;
+    const supabase = createClient();
+    const loadAuth = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!cancelled) setIsAuthed(!!user);
+    };
+    loadAuth();
+
     const load = async () => {
       const v = await getUserVote(material.id);
       if (cancelled) return;
@@ -50,7 +61,21 @@ export default function MaterialCard({
     };
   }, [material.id, material.upvotes, material.downvotes]);
 
+  const requireAuth = () => {
+    if (isAuthed === false) {
+      const currentPath =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search || ""}`
+          : "/";
+      const next = encodeURIComponent(currentPath);
+      router.push(`/auth?next=${next}&notice=login_required`);
+      return false;
+    }
+    return true;
+  };
+
   const handleVote = async (value: 1 | -1) => {
+    if (!requireAuth()) return;
     if (isVoting) return;
 
     const prevUserVote = userVote;
@@ -88,7 +113,15 @@ export default function MaterialCard({
   };
 
   const handleDownload = () => {
+    if (!requireAuth()) return;
     onDownload?.();
+  };
+
+  const handleOpenMaterial = (e: React.MouseEvent) => {
+    if (!requireAuth()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   };
 
   return (
@@ -102,7 +135,11 @@ export default function MaterialCard({
 
           {/* Content */}
           <div className="flex-1 min-w-0">
-            <Link href={`/material/${material.id}`} className="hover:underline">
+            <Link
+              href={`/material/${material.id}`}
+              className="hover:underline"
+              onClick={handleOpenMaterial}
+            >
               <h3 className="font-medium text-foreground truncate">{material.file_name}</h3>
             </Link>
             

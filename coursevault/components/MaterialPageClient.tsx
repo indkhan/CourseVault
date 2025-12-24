@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Download, Flag, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +13,7 @@ import { incrementDownloadCount } from "@/lib/actions/materials";
 import { getFileUrl } from "@/lib/actions/upload";
 import { createReport } from "@/lib/actions/reports";
 import { getUserVote } from "@/lib/actions/votes";
+import { createClient } from "@/lib/supabase/client";
 
 interface MaterialPageClientProps {
   material: Material;
@@ -22,6 +24,8 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
   const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string>("");
   const [initialUserVote, setInitialUserVote] = useState<1 | -1 | null>(null);
+  const [isAuthed, setIsAuthed] = useState<boolean | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +51,21 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
 
   useEffect(() => {
     let cancelled = false;
+    const supabase = createClient();
+    const loadAuth = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!cancelled) {
+        setIsAuthed(!!user);
+        if (!user) {
+          const next = encodeURIComponent(`/material/${material.id}`);
+          router.push(`/auth?next=${next}&notice=login_required`);
+        }
+      }
+    };
+    loadAuth();
+
     const loadVote = async () => {
       const v = await getUserVote(material.id);
       if (cancelled) return;
@@ -58,7 +77,17 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
     };
   }, [material.id]);
 
+  const requireAuth = () => {
+    if (isAuthed === false) {
+      const next = encodeURIComponent(`/material/${material.id}`);
+      router.push(`/auth?next=${next}&notice=login_required`);
+      return false;
+    }
+    return true;
+  };
+
   const handleDownload = async () => {
+    if (!requireAuth()) return;
     // Increment download count
     await incrementDownloadCount(material.id);
 

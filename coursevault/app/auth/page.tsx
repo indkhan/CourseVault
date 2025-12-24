@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Lock, Mail, User, Loader2, Check } from "lucide-react";
+import { ArrowLeft, Lock, Mail, User, Loader2, Check, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,7 @@ export default function AuthPage() {
   const [error, setError] = useState("");
   const [magicLinkSent, setMagicLinkSent] = useState(false);
   const [emailConfirmationNeeded, setEmailConfirmationNeeded] = useState(false);
+  const notice = searchParams.get("notice");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -275,6 +276,12 @@ export default function AuthPage() {
 
   return (
     <div className="page-container py-10">
+      {notice === "login_required" && (
+        <div className="mb-4 flex items-center gap-2 rounded-md border border-blue-200/80 bg-blue-50 px-3 py-2 text-sm text-blue-900 dark:border-blue-900/50 dark:bg-blue-900/20 dark:text-blue-50">
+          <Info className="h-4 w-4" />
+          <span>You need to log in first.</span>
+        </div>
+      )}
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"

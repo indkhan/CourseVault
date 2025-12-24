@@ -68,7 +68,7 @@ export default function UploadPage() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        router.push("/auth?next=/upload");
+        router.push("/auth?next=/upload&notice=login_required");
         return;
       }
       setAuthChecking(false);
