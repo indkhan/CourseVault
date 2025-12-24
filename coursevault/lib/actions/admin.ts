@@ -2,6 +2,7 @@
 
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import type { Database } from "@/types/supabase";
 
 async function isAdmin(): Promise<boolean> {
   const supabase = await createClient();
@@ -161,10 +162,15 @@ export async function updateMaterialMetadata(
 
   const supabase = await createAdminClient();
 
-  const { error } = await supabase
-    .from("materials")
-    .update(updates)
-    .eq("id", materialId);
+  const updatePayload: Database["public"]["Tables"]["materials"]["Update"] = {
+    file_name: updates.file_name,
+    description: updates.description,
+    material_type: updates.material_type as Database["public"]["Enums"]["material_type"] | undefined,
+    exam_type: updates.exam_type as Database["public"]["Enums"]["exam_type"] | null | undefined,
+    semester: updates.semester,
+  };
+
+  const { error } = await supabase.from("materials").update(updatePayload).eq("id", materialId);
 
   if (error) {
     console.error("Error updating material:", error);

@@ -16,7 +16,11 @@ export async function getCourses(): Promise<Course[]> {
     return [];
   }
 
-  return data || [];
+  return (data || []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    created_at: c.created_at ?? "",
+  }));
 }
 
 export async function getCourseById(id: string): Promise<Course | null> {
@@ -33,7 +37,11 @@ export async function getCourseById(id: string): Promise<Course | null> {
     return null;
   }
 
-  return data;
+  return {
+    id: data.id,
+    name: data.name,
+    created_at: data.created_at ?? "",
+  };
 }
 
 export async function getCoursesWithMaterialCount(): Promise<Array<Course & { materialCount: number }>> {

@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import type { Database } from "@/types/supabase";
 
 export async function createReport(
   materialId: string,
@@ -18,12 +19,14 @@ export async function createReport(
     return { success: false, error: "Not authenticated" };
   }
 
-  const { error } = await supabase.from("reports").insert({
+  const insertPayload: Database["public"]["Tables"]["reports"]["Insert"] = {
     material_id: materialId,
     reporter_id: user.id,
-    reason,
+    reason: reason as Database["public"]["Enums"]["report_reason"],
     comment: comment || null,
-  });
+  };
+
+  const { error } = await supabase.from("reports").insert(insertPayload);
 
   if (error) {
     console.error("Error creating report:", error);
