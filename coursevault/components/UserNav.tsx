@@ -58,8 +58,10 @@ export default function UserNav() {
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="ghost" size="icon" title={user.email}>
-        <User className="h-5 w-5" />
+      <Button variant="ghost" size="icon" title={user.email} asChild>
+        <Link href="/profile">
+          <User className="h-5 w-5" />
+        </Link>
       </Button>
       <Button variant="ghost" size="sm" onClick={handleSignOut}>
         <LogOut className="h-4 w-4 mr-2" />
