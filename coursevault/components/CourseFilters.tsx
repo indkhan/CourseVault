@@ -10,9 +10,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const SEMESTERS = ["all", "WS24", "SS24", "WS23", "SS23"];
-const MATERIAL_TYPES = ["all", "notes", "slides", "exam", "cheatsheet", "assignment", "code"];
-const EXAM_TYPES = ["all", "final", "midterm", "quiz", "assignment"];
+const SEMESTERS = [
+  "all",
+  "WS26",
+  "SS26",
+  "WS25",
+  "SS25",
+  "WS24",
+  "SS24",
+  "WS23",
+  "SS23",
+  "older",
+];
+const MATERIAL_TYPES = ["all", "notes", "slides", "exam", "cheatsheet", "assignment", "code", "other"];
+const EXAM_TYPES = ["all", "final", "midterm", "quiz", "assignment", "unknown"];
 const SORT_OPTIONS = [
   { value: "score", label: "Highest Score" },
   { value: "newest", label: "Newest" },

@@ -29,7 +29,7 @@ function buildSemesters(latestYear: number): string[] {
   return out;
 }
 
-const SEMESTERS = buildSemesters(2026);
+const SEMESTERS = [...buildSemesters(2026), "older"];
 const MATERIAL_TYPES = [
   { value: "notes", label: "Notes" },
   { value: "slides", label: "Slides" },
@@ -221,7 +221,7 @@ export default function UploadPage() {
               <SelectContent>
                 {SEMESTERS.map((sem) => (
                   <SelectItem key={sem} value={sem}>
-                    {sem}
+                    {sem === "older" ? "Older" : sem}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -1,15 +1,60 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { Material, MaterialWithCourse, MaterialWithVote } from "@/types/database";
+import {
+  ExamType,
+  Material,
+  MaterialType,
+  MaterialWithCourse,
+  MaterialWithVote,
+} from "@/types/database";
 import { revalidatePath } from "next/cache";
+
+export type MaterialFilters = {
+  semester?: string;
+  materialType?: MaterialType | "all";
+  examType?: ExamType | "all";
+  fileType?: string | "all";
+  courseId?: string | "all";
+  sort?: "score" | "newest" | "oldest" | "downloads";
+};
+
+const MODERN_SEMESTERS = ["WS26", "SS26", "WS25", "SS25", "WS24", "SS24", "WS23", "SS23"];
+
+function applyFileTypeFilter(query: any, fileType?: string | "all") {
+  if (!fileType || fileType === "all") return query;
+  switch (fileType) {
+    case "pdf":
+      return query.ilike("file_type", "application/pdf%");
+    case "image":
+      return query.ilike("file_type", "image/%");
+    case "document":
+      return query.or(
+        "file_type.ilike.application/msword%,file_type.ilike.application/vnd.openxmlformats-officedocument%",
+      );
+    case "code":
+      return query.or("file_type.ilike.text/%json,file_type.ilike.application/%javascript%");
+    case "other":
+      return query.not("file_type", "ilike", "application/pdf%");
+    default:
+      return query;
+  }
+}
 
 export async function getMaterials({
   limit = 50,
   searchQuery = "",
   offset = 0,
-}: { limit?: number; searchQuery?: string; offset?: number } = {}): Promise<MaterialWithCourse[]> {
+  filters = {},
+}: {
+  limit?: number;
+  searchQuery?: string;
+  offset?: number;
+  filters?: MaterialFilters;
+} = {}): Promise<MaterialWithCourse[]> {
   const supabase = await createClient();
+
+  const { semester, materialType, examType, fileType, courseId, sort = "score" } = filters;
 
   let query = supabase
     .from("materials")
@@ -31,7 +76,6 @@ export async function getMaterials({
       courses!inner(name)
     `
     , { count: "exact" })
-    .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
 
   if (searchQuery) {
@@ -41,6 +85,48 @@ export async function getMaterials({
     );
   }
 
+  if (semester && semester !== "all") {
+    if (semester === "older") {
+      query = query.not("semester", "in", `(${MODERN_SEMESTERS.join(",")})`);
+    } else {
+      query = query.eq("semester", semester);
+    }
+  }
+
+  if (materialType && materialType !== "all") {
+    const allowed = ["notes", "slides", "exam", "cheatsheet", "assignment", "code", "other"] as const;
+    if (allowed.includes(materialType as MaterialType)) {
+      query = query.eq("material_type", materialType as MaterialType);
+    }
+  }
+
+  if (examType && examType !== "all") {
+    const allowed = ["final", "midterm", "quiz", "assignment", "unknown"] as const;
+    if (allowed.includes(examType as ExamType)) {
+      query = query.eq("exam_type", examType as ExamType);
+    }
+  }
+
+  if (courseId && courseId !== "all") {
+    query = query.eq("course_id", courseId);
+  }
+
+  query = applyFileTypeFilter(query, fileType);
+
+  switch (sort) {
+    case "newest":
+      query = query.order("created_at", { ascending: false });
+      break;
+    case "oldest":
+      query = query.order("created_at", { ascending: true });
+      break;
+    case "downloads":
+      query = query.order("downloads", { ascending: false });
+      break;
+    default:
+      query = query.order("created_at", { ascending: false });
+  }
+
   const { data, error } = await query;
 
   if (error) {
@@ -48,20 +134,41 @@ export async function getMaterials({
     return [];
   }
 
-  return (data || []).map((item: any) => ({
-    ...item,
-    course_name: item.courses.name,
-  }));
+  return (data || [])
+    .map((item: any) => ({
+      ...item,
+      course_name: item.courses.name,
+    }))
+    .sort((a, b) => {
+      if (sort === "score") {
+        return (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes);
+      }
+      if (sort === "downloads") {
+        return b.downloads - a.downloads;
+      }
+      return 0;
+    });
 }
+
+export type CourseMaterialFilters = {
+  semester?: string;
+  materialType?: MaterialType | "all";
+  examType?: ExamType | "all";
+  fileType?: string | "all";
+  sort?: "score" | "newest" | "oldest" | "downloads";
+};
 
 export async function getMaterialsByCourse(
   courseId: string,
   limit = 50,
-  offset = 0
+  offset = 0,
+  filters: CourseMaterialFilters = {}
 ): Promise<MaterialWithCourse[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
+  const { semester, materialType, examType, fileType, sort = "score" } = filters;
+
+  let query = supabase
     .from("materials")
     .select(
       `
@@ -81,8 +188,48 @@ export async function getMaterialsByCourse(
       courses!inner(name)
     `
     )
-    .eq("course_id", courseId)
-    .range(offset, offset + limit - 1);
+    .eq("course_id", courseId);
+
+  if (semester && semester !== "all") {
+    if (semester === "older") {
+      query = query.not("semester", "in", `(${MODERN_SEMESTERS.join(",")})`);
+    } else {
+      query = query.eq("semester", semester);
+    }
+  }
+
+  if (materialType && materialType !== "all") {
+    const allowed = ["notes", "slides", "exam", "cheatsheet", "assignment", "code", "other"] as const;
+    if (allowed.includes(materialType as MaterialType)) {
+      query = query.eq("material_type", materialType as MaterialType);
+    }
+  }
+
+  if (examType && examType !== "all") {
+    const allowed = ["final", "midterm", "quiz", "assignment", "unknown"] as const;
+    if (allowed.includes(examType as ExamType)) {
+      query = query.eq("exam_type", examType as ExamType);
+    }
+  }
+
+  query = applyFileTypeFilter(query, fileType);
+
+  switch (sort) {
+    case "newest":
+      query = query.order("created_at", { ascending: false });
+      break;
+    case "oldest":
+      query = query.order("created_at", { ascending: true });
+      break;
+    case "downloads":
+      query = query.order("downloads", { ascending: false });
+      break;
+    default:
+      // score handled after fetch
+      query = query.order("created_at", { ascending: false });
+  }
+
+  const { data, error } = await query.range(offset, offset + limit - 1);
 
   if (error) {
     console.error("Error fetching materials by course:", error);
@@ -95,7 +242,15 @@ export async function getMaterialsByCourse(
       ...item,
       course_name: item.courses.name,
     }))
-    .sort((a, b) => (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes));
+    .sort((a, b) => {
+      if (sort === "score") {
+        return (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes);
+      }
+      if (sort === "downloads") {
+        return b.downloads - a.downloads;
+      }
+      return 0;
+    });
 }
 
 export async function getMaterialById(id: string): Promise<MaterialWithCourse | null> {

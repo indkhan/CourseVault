@@ -2,18 +2,43 @@ import Link from "next/link";
 import { ArrowLeft, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCourseById } from "@/lib/actions/courses";
-import { getMaterialsByCourse } from "@/lib/actions/materials";
+import { getMaterialsByCourse, type CourseMaterialFilters } from "@/lib/actions/materials";
 import CourseFilters from "@/components/CourseFilters";
 import InfiniteMaterialsList from "@/components/InfiniteMaterialsList";
 
 interface CoursePageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{
+    semester?: string;
+    materialType?: string;
+    examType?: string;
+    fileType?: string;
+    sort?: "score" | "newest" | "oldest" | "downloads";
+  }>;
 }
 
-export default async function CoursePage({ params }: CoursePageProps) {
+export default async function CoursePage({ params, searchParams }: CoursePageProps) {
   const { id } = await params;
+  const paramsObj = await searchParams;
+  const sanitize = <T extends readonly string[]>(value: string | undefined, allowed: T): T[number] | undefined =>
+    value && (allowed as readonly string[]).includes(value) ? (value as T[number]) : undefined;
+
+  const allowedSemesters = ["WS26", "SS26", "WS25", "SS25", "WS24", "SS24", "WS23", "SS23", "older"] as const;
+  const allowedMaterialTypes = ["notes", "slides", "exam", "cheatsheet", "assignment", "code", "other", "all"] as const;
+  const allowedExamTypes = ["final", "midterm", "quiz", "assignment", "unknown", "all"] as const;
+  const allowedFileTypes = ["pdf", "image", "document", "code", "other", "all"] as const;
+  const allowedSort = ["score", "newest", "oldest", "downloads"] as const;
+
+  const filters = {
+    semester: sanitize(paramsObj.semester, allowedSemesters),
+    materialType: sanitize(paramsObj.materialType, allowedMaterialTypes),
+    examType: sanitize(paramsObj.examType, allowedExamTypes),
+    fileType: sanitize(paramsObj.fileType, allowedFileTypes),
+    sort: sanitize(paramsObj.sort, allowedSort),
+  } satisfies CourseMaterialFilters;
+
   const course = await getCourseById(id);
-  const courseMaterials = await getMaterialsByCourse(id, 20, 0);
+  const courseMaterials = await getMaterialsByCourse(id, 20, 0, filters);
 
   if (!course) {
     return (
@@ -61,6 +86,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
           initialItems={courseMaterials}
           fetchUrl={`/api/courses/${id}/materials`}
           pageSize={20}
+          additionalParams={{
+            semester: filters.semester,
+            materialType: filters.materialType,
+            examType: filters.examType,
+            fileType: filters.fileType,
+            sort: filters.sort,
+          }}
         />
       ) : (
         <div className="text-center py-16 space-y-3">

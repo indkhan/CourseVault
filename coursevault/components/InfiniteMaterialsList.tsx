@@ -11,6 +11,7 @@ interface InfiniteMaterialsListProps {
   fetchUrl: string; // API endpoint, expects ?offset&limit (and ?q optionally)
   query?: string;
   pageSize?: number;
+  additionalParams?: Record<string, string | undefined>;
 }
 
 export default function InfiniteMaterialsList({
@@ -18,6 +19,7 @@ export default function InfiniteMaterialsList({
   fetchUrl,
   query = "",
   pageSize = 20,
+  additionalParams = {},
 }: InfiniteMaterialsListProps) {
   const [items, setItems] = useState<Material[]>(initialItems);
   const [offset, setOffset] = useState(initialItems.length);
@@ -25,13 +27,23 @@ export default function InfiniteMaterialsList({
   const [loading, setLoading] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
+  // Reset list when filters/query change
+  useEffect(() => {
+    setItems(initialItems);
+    setOffset(initialItems.length);
+    setHasMore(initialItems.length === pageSize);
+  }, [initialItems, pageSize, query, JSON.stringify(additionalParams)]);
+
   const qs = useMemo(() => {
     const params = new URLSearchParams();
     params.set("offset", offset.toString());
     params.set("limit", pageSize.toString());
     if (query) params.set("q", query);
+    Object.entries(additionalParams).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
     return params.toString();
-  }, [offset, pageSize, query]);
+  }, [offset, pageSize, query, additionalParams]);
 
   const loadMore = async () => {
     if (loading || !hasMore) return;

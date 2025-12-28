@@ -12,7 +12,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { getCourses } from "@/lib/actions/courses";
 
-const SEMESTERS = ["WS26", "SS26", "WS25", "SS25", "WS24", "SS24"];
+const SEMESTERS = ["WS26", "SS26", "WS25", "SS25", "WS24", "SS24", "older"];
 const MATERIAL_TYPES = ["notes", "slides", "exam", "cheatsheet", "assignment", "code", "other"];
 const FILE_TYPES = ["pdf", "image", "document", "code", "other"];
 const EXAM_TYPES = ["final", "midterm", "quiz", "assignment", "unknown"];
