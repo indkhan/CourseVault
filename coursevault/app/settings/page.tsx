@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, User, Shield, Trash2, Loader2 } from "lucide-react";
+import { ArrowLeft, User, Shield, Trash2, Loader2, Palette } from "lucide-react";
+import { useTheme } from "@/components/ThemeProvider";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ import { getUserSettings, updateUserSettings, deleteAccount } from "@/lib/action
 
 export default function SettingsPage() {
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [displayName, setDisplayName] = useState("");
   const [userEmail, setUserEmail] = useState("");
@@ -105,6 +107,34 @@ export default function SettingsPage() {
         <h1 className="text-2xl font-semibold text-foreground mb-8">Settings</h1>
 
         <div className="space-y-8">
+          {/* Appearance Section */}
+          <Card className="border-border">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Palette className="h-5 w-5 text-muted-foreground" />
+                <CardTitle className="text-lg">Appearance</CardTitle>
+              </div>
+              <CardDescription>
+                Customize how CourseVault looks on your device
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="theme-toggle">Dark Mode</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Switch between light and dark theme
+                  </p>
+                </div>
+                <Switch
+                  id="theme-toggle"
+                  checked={theme === "dark"}
+                  onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Identity Section */}
           <Card className="border-border">
             <CardHeader>
