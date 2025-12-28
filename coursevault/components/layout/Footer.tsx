@@ -12,12 +12,12 @@ export default function Footer() {
           </div>
           
           <div className="flex items-center gap-4">
-            <a 
-              href="mailto:uskh00001@uni-saarland.de" 
+            <Link 
+              href="/takedown" 
               className="hover:text-foreground transition-colors"
             >
               Takedown Request
-            </a>
+            </Link>
             <Link 
               href="/privacy" 
               className="hover:text-foreground transition-colors"
