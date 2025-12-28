@@ -9,6 +9,7 @@ import {
   MaterialWithVote,
 } from "@/types/database";
 import { revalidatePath } from "next/cache";
+import type { Database } from "@/types/supabase";
 
 export type MaterialFilters = {
   semester?: string;
@@ -63,6 +64,7 @@ export async function getMaterials({
       id,
       course_id,
       file_name,
+      title,
       file_type,
       material_type,
       exam_type,
@@ -80,9 +82,25 @@ export async function getMaterials({
 
   if (searchQuery) {
     const term = `%${searchQuery}%`;
-    query = query.or(
-      `file_name.ilike.${term},description.ilike.${term},courses.name.ilike.${term}`
-    );
+
+    // Include matches by course name by first finding matching course ids
+    const { data: matchedCourses } = await supabase
+      .from("courses")
+      .select("id")
+      .ilike("name", term)
+    const courseIds = matchedCourses?.map((c) => c.id) ?? [];
+
+    const orParts = [
+      `title.ilike.${term}`,
+      `file_name.ilike.${term}`,
+      `description.ilike.${term}`,
+    ];
+
+    if (courseIds.length) {
+      orParts.push(`course_id.in.(${courseIds.join(",")})`);
+    }
+
+    query = query.or(orParts.join(","));
   }
 
   if (semester && semester !== "all") {
@@ -137,6 +155,7 @@ export async function getMaterials({
   return (data || [])
     .map((item: any) => ({
       ...item,
+      title: item.title ?? item.file_name,
       course_name: item.courses.name,
     }))
     .sort((a, b) => {
@@ -175,6 +194,7 @@ export async function getMaterialsByCourse(
       id,
       course_id,
       file_name,
+      title,
       file_type,
       material_type,
       exam_type,
@@ -240,6 +260,7 @@ export async function getMaterialsByCourse(
   return (data || [])
     .map((item: any) => ({
       ...item,
+      title: item.title ?? item.file_name,
       course_name: item.courses.name,
     }))
     .sort((a, b) => {
@@ -270,17 +291,20 @@ export async function getMaterialById(id: string): Promise<MaterialWithCourse | 
     return null;
   }
 
-  const { courses, ...rest } = data;
+  type MaterialRow = Database["public"]["Tables"]["materials"]["Row"] & { title?: string | null; courses: { name: string } };
+  const row = data as MaterialRow;
+  const { courses, ...rest } = row;
 
   return {
     ...rest,
-    course_id: data.course_id ?? "",
-    uploader_id: data.uploader_id ?? "",
-    created_at: data.created_at ?? "",
-    updated_at: data.updated_at ?? "",
-    upvotes: data.upvotes ?? 0,
-    downvotes: data.downvotes ?? 0,
-    downloads: data.downloads ?? 0,
+    title: row.title ?? row.file_name ?? "",
+    course_id: row.course_id ?? "",
+    uploader_id: row.uploader_id ?? "",
+    created_at: row.created_at ?? "",
+    updated_at: row.updated_at ?? "",
+    upvotes: row.upvotes ?? 0,
+    downvotes: row.downvotes ?? 0,
+    downloads: row.downloads ?? 0,
     course_name: courses?.name ?? "",
   };
 }
@@ -317,17 +341,20 @@ export async function getMaterialWithUserVote(
     userVote = voteData?.value || null;
   }
 
-  const { courses, ...rest } = material;
+  type MaterialRow = Database["public"]["Tables"]["materials"]["Row"] & { title?: string | null; courses: { name: string } };
+  const row = material as MaterialRow;
+  const { courses, ...rest } = row;
 
   return {
     ...rest,
-    course_id: material.course_id ?? "",
-    uploader_id: material.uploader_id ?? "",
-    created_at: material.created_at ?? "",
-    updated_at: material.updated_at ?? "",
-    upvotes: material.upvotes ?? 0,
-    downvotes: material.downvotes ?? 0,
-    downloads: material.downloads ?? 0,
+    title: row.title ?? row.file_name ?? "",
+    course_id: row.course_id ?? "",
+    uploader_id: row.uploader_id ?? "",
+    created_at: row.created_at ?? "",
+    updated_at: row.updated_at ?? "",
+    upvotes: row.upvotes ?? 0,
+    downvotes: row.downvotes ?? 0,
+    downloads: row.downloads ?? 0,
     course_name: courses?.name ?? "",
     user_vote: userVote,
   };

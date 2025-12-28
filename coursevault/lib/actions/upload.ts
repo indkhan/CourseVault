@@ -10,6 +10,7 @@ const MATERIALS_BUCKET = process.env.SUPABASE_MATERIALS_BUCKET || "materials";
 export interface UploadMaterialData {
   id?: string;
   courseId: string;
+  title: string;
   fileName: string;
   fileType: string;
   materialType: MaterialType;
@@ -38,6 +39,7 @@ export async function createMaterial(
     id: materialId,
     course_id: data.courseId,
     uploader_id: user.id,
+    title: data.title,
     file_name: data.fileName,
     file_type: data.fileType,
     material_type: data.materialType,

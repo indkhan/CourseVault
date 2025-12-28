@@ -140,7 +140,9 @@ export default function MaterialCard({
               className="hover:underline"
               onClick={handleOpenMaterial}
             >
-              <h3 className="font-medium text-foreground truncate">{material.file_name}</h3>
+              <h3 className="font-medium text-foreground truncate">
+                {material.title || material.file_name}
+              </h3>
             </Link>
             
             <div className="flex flex-wrap items-center gap-2 mt-2">
