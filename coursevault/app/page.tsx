@@ -32,6 +32,18 @@ export default async function Home() {
             {courses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}
+            <a
+              href="/course-request"
+              className="rounded-lg border border-dashed border-border p-4 flex flex-col justify-between hover:border-primary hover:bg-primary/5 transition-colors"
+            >
+              <div>
+                <p className="text-sm font-semibold text-foreground mb-1">Course not here?</p>
+                <p className="text-sm text-muted-foreground">
+                  Request a new course and we’ll add it once verified.
+                </p>
+              </div>
+              <span className="text-primary font-medium mt-3">Submit request →</span>
+            </a>
           </div>
         </div>
       </section>

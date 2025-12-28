@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, Upload, Loader2, PlusCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -194,16 +194,34 @@ export default function UploadPage() {
           {/* Course */}
           <div className="space-y-2">
             <Label htmlFor="course">Course</Label>
-            <Select value={courseId} onValueChange={setCourseId}>
+            <Select
+              value={courseId}
+              onValueChange={(value) => {
+                if (value === "suitable-course") {
+                  router.push("/course-request");
+                  return;
+                }
+                setCourseId(value);
+              }}
+            >
               <SelectTrigger id="course">
                 <SelectValue placeholder={courseSelectPlaceholder} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="max-h-64 overflow-y-auto">
                 {courses.map((course) => (
                   <SelectItem key={course.id} value={course.id}>
                     {course.name}
                   </SelectItem>
                 ))}
+                <div className="px-2 py-1">
+                  <p className="text-xs text-muted-foreground">Missing course?</p>
+                </div>
+                <SelectItem value="suitable-course" className="text-primary">
+                  <div className="flex items-center gap-2">
+                    <PlusCircle className="h-4 w-4" />
+                    <span>Suitable Course – not there</span>
+                  </div>
+                </SelectItem>
               </SelectContent>
             </Select>
             {coursesError && (
