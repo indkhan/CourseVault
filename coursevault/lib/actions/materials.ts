@@ -82,9 +82,25 @@ export async function getMaterials({
 
   if (searchQuery) {
     const term = `%${searchQuery}%`;
-    query = query.or(
-      `title.ilike.${term},file_name.ilike.${term},description.ilike.${term},courses.name.ilike.${term}`
-    );
+
+    // Include matches by course name by first finding matching course ids
+    const { data: matchedCourses } = await supabase
+      .from("courses")
+      .select("id")
+      .ilike("name", term)
+    const courseIds = matchedCourses?.map((c) => c.id) ?? [];
+
+    const orParts = [
+      `title.ilike.${term}`,
+      `file_name.ilike.${term}`,
+      `description.ilike.${term}`,
+    ];
+
+    if (courseIds.length) {
+      orParts.push(`course_id.in.(${courseIds.join(",")})`);
+    }
+
+    query = query.or(orParts.join(","));
   }
 
   if (semester && semester !== "all") {
@@ -139,6 +155,7 @@ export async function getMaterials({
   return (data || [])
     .map((item: any) => ({
       ...item,
+      title: item.title ?? item.file_name,
       course_name: item.courses.name,
     }))
     .sort((a, b) => {
@@ -243,6 +260,7 @@ export async function getMaterialsByCourse(
   return (data || [])
     .map((item: any) => ({
       ...item,
+      title: item.title ?? item.file_name,
       course_name: item.courses.name,
     }))
     .sort((a, b) => {
