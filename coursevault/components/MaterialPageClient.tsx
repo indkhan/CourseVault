@@ -124,14 +124,14 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
                   material.file_type?.startsWith("image/") ? (
                     <img
                       src={fileUrl}
-                      alt={material.file_name}
+                      alt={material.title || material.file_name}
                       className="w-full h-full object-contain"
                     />
                   ) : material.file_type === "application/pdf" ? (
                     <iframe
                       src={fileUrl}
                       className="w-full h-full"
-                      title={material.file_name}
+                      title={material.title || material.file_name}
                     />
                   ) : (
                     <div className="h-full flex items-center justify-center">
@@ -165,7 +165,7 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
           <Card className="border-border">
             <CardContent className="p-6">
               <h1 className="text-xl font-semibold text-foreground mb-4">
-                {material.file_name}
+                {material.title || material.file_name}
               </h1>
 
               <div className="space-y-3 text-sm">

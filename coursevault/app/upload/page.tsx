@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Upload, Loader2, PlusCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
@@ -54,6 +55,7 @@ export default function UploadPage() {
   const [coursesLoading, setCoursesLoading] = useState(true);
   const [coursesError, setCoursesError] = useState<string>("");
   
+  const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [courseId, setCourseId] = useState("");
   const [semester, setSemester] = useState("");
@@ -114,7 +116,7 @@ export default function UploadPage() {
   }
 
   const showExamType = materialType === "exam";
-  const isFormValid = file && courseId && semester && materialType && (!showExamType || examType);
+  const isFormValid = file && courseId && semester && materialType && title.trim() && (!showExamType || examType);
 
   const courseSelectPlaceholder = (() => {
     if (coursesLoading) return "Loading courses...";
@@ -144,6 +146,7 @@ export default function UploadPage() {
       const createRes = await createMaterial({
         id: materialId,
         courseId,
+        title: title.trim(),
         fileName: file.name,
         fileType: file.type || "application/octet-stream",
         materialType: materialType as any,
@@ -185,6 +188,16 @@ export default function UploadPage() {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Title */}
+          <div className="space-y-2">
+            <Label htmlFor="title">Title</Label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+
           {/* File Upload */}
           <div className="space-y-2">
             <Label>File</Label>

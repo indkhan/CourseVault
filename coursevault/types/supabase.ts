@@ -42,6 +42,7 @@ export type Database = {
           downloads: number | null
           downvotes: number | null
           exam_type: Database["public"]["Enums"]["exam_type"] | null
+          title: string
           file_name: string
           file_type: string
           id: string
@@ -59,6 +60,7 @@ export type Database = {
           downloads?: number | null
           downvotes?: number | null
           exam_type?: Database["public"]["Enums"]["exam_type"] | null
+          title: string
           file_name: string
           file_type: string
           id?: string
@@ -76,6 +78,7 @@ export type Database = {
           downloads?: number | null
           downvotes?: number | null
           exam_type?: Database["public"]["Enums"]["exam_type"] | null
+          title?: string
           file_name?: string
           file_type?: string
           id?: string
