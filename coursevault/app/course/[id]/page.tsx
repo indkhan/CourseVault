@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { getCourseById } from "@/lib/actions/courses";
 import { getMaterialsByCourse, type CourseMaterialFilters } from "@/lib/actions/materials";
 import CourseFilters from "@/components/CourseFilters";
+import CourseSearchBar from "@/components/CourseSearchBar";
 import InfiniteMaterialsList from "@/components/InfiniteMaterialsList";
 
 interface CoursePageProps {
@@ -14,6 +15,7 @@ interface CoursePageProps {
     examType?: string;
     fileType?: string;
     sort?: "score" | "newest" | "oldest" | "downloads";
+    search?: string;
   }>;
 }
 
@@ -35,6 +37,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
     examType: sanitize(paramsObj.examType, allowedExamTypes),
     fileType: sanitize(paramsObj.fileType, allowedFileTypes),
     sort: sanitize(paramsObj.sort, allowedSort),
+    search: paramsObj.search,
   } satisfies CourseMaterialFilters;
 
   const course = await getCourseById(id);
@@ -73,9 +76,10 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
       {/* Filters Row */}
       <CourseFilters />
 
-      {/* Upload CTA */}
-      <div className="flex justify-end mb-6">
-        <Button asChild>
+      {/* Search + Upload row */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-6">
+        <CourseSearchBar />
+        <Button className="md:shrink-0" asChild>
           <Link href="/upload">Upload Material</Link>
         </Button>
       </div>
@@ -92,6 +96,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
             examType: filters.examType,
             fileType: filters.fileType,
             sort: filters.sort,
+            search: filters.search,
           }}
         />
       ) : (

@@ -24,6 +24,7 @@ export async function GET(
     examType: sanitize(searchParams.get("examType"), allowedExamTypes),
     fileType: sanitize(searchParams.get("fileType"), allowedFileTypes),
     sort: sanitize(searchParams.get("sort"), allowedSort),
+    search: searchParams.get("search") || undefined,
   } as const;
 
   const materials = await getMaterialsByCourse(id, limit, offset, filters);

@@ -175,6 +175,7 @@ export type CourseMaterialFilters = {
   examType?: ExamType | "all";
   fileType?: string | "all";
   sort?: "score" | "newest" | "oldest" | "downloads";
+  search?: string;
 };
 
 export async function getMaterialsByCourse(
@@ -185,7 +186,7 @@ export async function getMaterialsByCourse(
 ): Promise<MaterialWithCourse[]> {
   const supabase = await createClient();
 
-  const { semester, materialType, examType, fileType, sort = "score" } = filters;
+  const { semester, materialType, examType, fileType, sort = "score", search } = filters;
 
   let query = supabase
     .from("materials")
@@ -209,6 +210,11 @@ export async function getMaterialsByCourse(
     `
     )
     .eq("course_id", courseId);
+
+  if (search && search.trim()) {
+    const term = `%${search.trim()}%`;
+    query = query.or(`title.ilike.${term},file_name.ilike.${term},description.ilike.${term}`);
+  }
 
   if (semester && semester !== "all") {
     if (semester === "older") {
