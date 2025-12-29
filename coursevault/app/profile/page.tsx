@@ -59,19 +59,23 @@ export default async function ProfilePage() {
       .select("material_id")
       .eq("user_id", user.id)
       .eq("value", 1)
-      .order("created_at", { ascending: false })
       .limit(20),
     supabase
       .from("votes")
       .select("material_id")
       .eq("user_id", user.id)
       .eq("value", -1)
-      .order("created_at", { ascending: false })
       .limit(20),
   ]);
 
   const upvoteIds = (upvotesRes.data || []).map((v) => v.material_id).filter((id): id is string => !!id);
   const downvoteIds = (downvotesRes.data || []).map((v) => v.material_id).filter((id): id is string => !!id);
+
+  console.log("DEBUG Profile Page:");
+  console.log("- Upvotes response:", upvotesRes.data, "Error:", upvotesRes.error);
+  console.log("- Downvotes response:", downvotesRes.data, "Error:", downvotesRes.error);
+  console.log("- Upvote IDs:", upvoteIds);
+  console.log("- Downvote IDs:", downvoteIds);
 
   // Fetch materials for upvoted/downvoted
   const [upvotedRes, downvotedRes] = await Promise.all([
@@ -98,6 +102,9 @@ export default async function ProfilePage() {
           .in("id", downvoteIds)
       : Promise.resolve({ data: [] }),
   ]);
+
+  console.log("- Upvoted materials response:", upvotedRes.data, "Error:", "error" in upvotedRes ? upvotedRes.error : null);
+  console.log("- Downvoted materials response:", downvotedRes.data, "Error:", "error" in downvotedRes ? downvotedRes.error : null);
 
   const upvoted = (upvotedRes.data as MaterialRow[] | null)?.map(mapMaterial) ?? [];
   const downvoted = (downvotedRes.data as MaterialRow[] | null)?.map(mapMaterial) ?? [];
