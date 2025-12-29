@@ -14,6 +14,7 @@ interface CoursePageProps {
     examType?: string;
     fileType?: string;
     sort?: "score" | "newest" | "oldest" | "downloads";
+    search?: string;
   }>;
 }
 
@@ -35,6 +36,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
     examType: sanitize(paramsObj.examType, allowedExamTypes),
     fileType: sanitize(paramsObj.fileType, allowedFileTypes),
     sort: sanitize(paramsObj.sort, allowedSort),
+    search: paramsObj.search,
   } satisfies CourseMaterialFilters;
 
   const course = await getCourseById(id);
@@ -92,6 +94,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
             examType: filters.examType,
             fileType: filters.fileType,
             sort: filters.sort,
+            search: filters.search,
           }}
         />
       ) : (
