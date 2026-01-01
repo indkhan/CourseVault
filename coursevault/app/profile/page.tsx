@@ -125,14 +125,14 @@ export default async function ProfilePage() {
         </Button>
       </div>
 
-      <Section title="Your Uploads" items={uploads} emptyText="You haven’t uploaded any documents yet." />
+      <Section title="Your Uploads" items={uploads} emptyText="You haven’t uploaded any documents yet." showDelete />
       <Section title="Upvoted by You" items={upvoted} emptyText="No upvoted documents yet." />
       <Section title="Downvoted by You" items={downvoted} emptyText="No downvoted documents yet." />
     </div>
   );
 }
 
-function Section({ title, items, emptyText }: { title: string; items: Material[]; emptyText: string }) {
+function Section({ title, items, emptyText, showDelete = false }: { title: string; items: Material[]; emptyText: string; showDelete?: boolean }) {
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between">
@@ -144,7 +144,7 @@ function Section({ title, items, emptyText }: { title: string; items: Material[]
       {items.length ? (
         <div className="grid gap-4 md:grid-cols-2">
           {items.map((material) => (
-            <ProfileMaterialCard key={material.id} material={material} />
+            <ProfileMaterialCard key={material.id} material={material} showDelete={showDelete} />
           ))}
         </div>
       ) : (

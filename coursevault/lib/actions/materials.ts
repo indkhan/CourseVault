@@ -10,6 +10,7 @@ import {
 } from "@/types/database";
 import { revalidatePath } from "next/cache";
 import type { Database } from "@/types/supabase";
+import { deleteFile } from "./upload";
 
 export type MaterialFilters = {
   semester?: string;
@@ -378,4 +379,59 @@ export async function incrementDownloadCount(materialId: string): Promise<void> 
   }
 
   revalidatePath("/material/[id]");
+}
+
+export async function deleteUserMaterial(
+  materialId: string
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Not authenticated" };
+  }
+
+  // Verify ownership
+  const { data: material } = await supabase
+    .from("materials")
+    .select("uploader_id, storage_path")
+    .eq("id", materialId)
+    .single();
+
+  if (!material) {
+    return { success: false, error: "Material not found" };
+  }
+
+  if (material.uploader_id !== user.id) {
+    return { success: false, error: "You can only delete your own materials" };
+  }
+
+  // Delete from storage first
+  if (material.storage_path) {
+    const deleteResult = await deleteFile(material.storage_path);
+    if (!deleteResult.success) {
+      console.error("Failed to delete file from storage, continuing with DB deletion");
+    }
+  }
+
+  // Delete from database (cascade will handle votes, reports, comments)
+  const { error } = await supabase
+    .from("materials")
+    .delete()
+    .eq("id", materialId);
+
+  if (error) {
+    console.error("Error deleting material:", error);
+    return { success: false, error: error.message };
+  }
+
+  revalidatePath("/profile");
+  revalidatePath("/");
+  revalidatePath("/course/[id]");
+  revalidatePath("/search");
+
+  return { success: true };
 }
