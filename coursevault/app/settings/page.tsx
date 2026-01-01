@@ -4,14 +4,13 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, User, Shield, Trash2, Loader2, Palette } from "lucide-react";
-import { useTheme } from "@/components/ThemeProvider";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,10 +23,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { getUserSettings, updateUserSettings, deleteAccount } from "@/lib/actions/settings";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [displayName, setDisplayName] = useState("");
   const [userEmail, setUserEmail] = useState("");
@@ -119,18 +118,14 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label htmlFor="theme-toggle">Dark Mode</Label>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label>Theme</Label>
                   <p className="text-sm text-muted-foreground">
-                    Switch between light and dark theme
+                    Choose light, dark, or follow system. Saved to your account if logged in.
                   </p>
                 </div>
-                <Switch
-                  id="theme-toggle"
-                  checked={theme === "dark"}
-                  onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
-                />
+                <ThemeToggle />
               </div>
             </CardContent>
           </Card>
