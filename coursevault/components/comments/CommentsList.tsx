@@ -24,17 +24,22 @@ export default function CommentsList({
   const [comments, setComments] = useState(initialComments);
   const [userHasCommented, setUserHasCommented] = useState(hasExistingComment);
 
-  const handleCommentAdded = () => {
+  const handleCommentAdded = (comment: CommentWithUser | undefined) => {
+    if (comment) {
+      setComments((prev) => [comment, ...prev]);
+    }
     setUserHasCommented(true);
     router.refresh();
   };
 
-  const handleCommentUpdated = () => {
+  const handleCommentUpdated = (updated: CommentWithUser) => {
+    setComments((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
     router.refresh();
   };
 
-  const handleCommentDeleted = () => {
+  const handleCommentDeleted = (id: string) => {
     setUserHasCommented(false);
+    setComments((prev) => prev.filter((c) => c.id !== id));
     router.refresh();
   };
 

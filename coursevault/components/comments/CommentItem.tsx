@@ -10,8 +10,8 @@ const MAX_LENGTH = 500;
 interface CommentItemProps {
   comment: CommentWithUser;
   isOwner: boolean;
-  onUpdated?: () => void;
-  onDeleted?: () => void;
+  onUpdated?: (comment: CommentWithUser) => void;
+  onDeleted?: (id: string) => void;
 }
 
 function formatDate(dateString: string): string {
@@ -59,7 +59,16 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
       const result = await updateComment(comment.id, editContent);
       if (result.success) {
         setIsEditing(false);
-        onUpdated?.();
+        if (result.comment) {
+          setEditContent(result.comment.content);
+          onUpdated?.(result.comment);
+        } else {
+          onUpdated?.({
+            ...comment,
+            content: editContent,
+            updated_at: new Date().toISOString(),
+          });
+        }
       } else {
         setError(result.error || "Failed to update comment");
       }
@@ -71,7 +80,7 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
     startTransition(async () => {
       const result = await deleteComment(comment.id);
       if (result.success) {
-        onDeleted?.();
+        onDeleted?.(comment.id);
       } else {
         setError(result.error || "Failed to delete comment");
       }

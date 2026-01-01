@@ -10,7 +10,7 @@ const MAX_LENGTH = 500;
 interface CommentFormProps {
   materialId: string;
   hasExistingComment: boolean;
-  onCommentAdded?: () => void;
+  onCommentAdded?: (comment: Awaited<ReturnType<typeof createComment>>["comment"]) => void;
 }
 
 export default function CommentForm({ materialId, hasExistingComment, onCommentAdded }: CommentFormProps) {
@@ -33,7 +33,7 @@ export default function CommentForm({ materialId, hasExistingComment, onCommentA
 
       if (result.success) {
         setContent("");
-        onCommentAdded?.();
+        onCommentAdded?.(result.comment);
       } else {
         setError(result.error || "Failed to post comment");
       }
