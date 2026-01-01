@@ -120,3 +120,18 @@ export async function getFileUrl(storagePath: string): Promise<string | null> {
   const { data } = supabase.storage.from(MATERIALS_BUCKET).getPublicUrl(storagePath);
   return data?.publicUrl || null;
 }
+
+export async function deleteFile(storagePath: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.storage
+    .from(MATERIALS_BUCKET)
+    .remove([storagePath]);
+
+  if (error) {
+    console.error("Error deleting file from storage:", error);
+    return { success: false, error: error.message };
+  }
+
+  return { success: true };
+}
