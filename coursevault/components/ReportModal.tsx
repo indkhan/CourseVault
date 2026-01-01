@@ -25,6 +25,7 @@ interface ReportModalProps {
   onClose: () => void;
   onSubmit: (reason: string, comment: string) => void;
   materialName?: string;
+  title?: string;
 }
 
 const REPORT_REASONS = [
@@ -34,7 +35,7 @@ const REPORT_REASONS = [
   { value: "illegal", label: "Illegal Content" },
 ];
 
-export default function ReportModal({ isOpen, onClose, onSubmit, materialName }: ReportModalProps) {
+export default function ReportModal({ isOpen, onClose, onSubmit, materialName, title }: ReportModalProps) {
   const [reason, setReason] = useState("");
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,9 +56,9 @@ export default function ReportModal({ isOpen, onClose, onSubmit, materialName }:
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md backdrop-blur-md bg-background/80">
         <DialogHeader>
-          <DialogTitle>Report Material</DialogTitle>
+          <DialogTitle>{title ?? "Report Material"}</DialogTitle>
           <DialogDescription>
             {materialName && (
               <span className="block mt-1 font-medium text-foreground">"{materialName}"</span>
