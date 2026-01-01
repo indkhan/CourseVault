@@ -156,6 +156,7 @@ export type Database = {
           id: string
           is_anonymous: boolean | null
           role: string | null
+          theme: "light" | "dark" | "system" | null
         }
         Insert: {
           created_at?: string | null
@@ -164,6 +165,7 @@ export type Database = {
           id: string
           is_anonymous?: boolean | null
           role?: string | null
+          theme?: "light" | "dark" | "system" | null
         }
         Update: {
           created_at?: string | null
@@ -172,6 +174,7 @@ export type Database = {
           id?: string
           is_anonymous?: boolean | null
           role?: string | null
+          theme?: "light" | "dark" | "system" | null
         }
         Relationships: []
       }
