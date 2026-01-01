@@ -11,7 +11,7 @@ import VoteControls from "@/components/VoteControls";
 import ReportModal from "@/components/ReportModal";
 import { incrementDownloadCount } from "@/lib/actions/materials";
 import { getFileUrl } from "@/lib/actions/upload";
-import { createReport } from "@/lib/actions/reports";
+import { createMaterialReport, getCurrentUserStatus } from "@/lib/actions/reports";
 import { getUserVote } from "@/lib/actions/votes";
 import { createClient } from "@/lib/supabase/client";
 
@@ -25,6 +25,7 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
   const [previewError, setPreviewError] = useState<string>("");
   const [initialUserVote, setInitialUserVote] = useState<1 | -1 | null>(null);
   const [isAuthed, setIsAuthed] = useState<boolean | null>(null);
+  const [isBanned, setIsBanned] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -63,6 +64,11 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
           router.push(`/auth?next=${next}&notice=login_required`);
         }
       }
+      // Check banned status
+      const status = await getCurrentUserStatus();
+      if (!cancelled && status?.is_banned) {
+        setIsBanned(true);
+      }
     };
     loadAuth();
 
@@ -98,8 +104,8 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
     }
   };
 
-  const handleReport = async (reason: string, comment: string) => {
-    await createReport(material.id, reason, comment);
+  const handleReport = async (reason: string) => {
+    await createMaterialReport(material.id, reason);
     setIsReportModalOpen(false);
   };
 
@@ -228,9 +234,10 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
               variant="outline" 
               onClick={() => setIsReportModalOpen(true)}
               className="w-full"
+              disabled={isBanned}
             >
               <Flag className="h-4 w-4 mr-2" />
-              Report
+              {isBanned ? "Reporting disabled" : "Report"}
             </Button>
           </div>
         </div>
@@ -240,7 +247,8 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
         onSubmit={handleReport}
-        materialName={material.file_name}
+        contentName={material.title || material.file_name}
+        title="Report Material"
       />
     </div>
   );

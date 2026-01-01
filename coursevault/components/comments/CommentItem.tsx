@@ -12,6 +12,7 @@ const MAX_LENGTH = 500;
 interface CommentItemProps {
   comment: CommentWithUser;
   isOwner: boolean;
+  isBanned?: boolean;
   onUpdated?: (comment: CommentWithUser) => void;
   onDeleted?: (id: string) => void;
 }
@@ -43,7 +44,7 @@ function getDisplayName(comment: CommentWithUser): string {
   return comment.user.email.split("@")[0];
 }
 
-export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: CommentItemProps) {
+export default function CommentItem({ comment, isOwner, isBanned = false, onUpdated, onDeleted }: CommentItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(comment.content);
   const [error, setError] = useState("");
@@ -90,8 +91,8 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
     });
   };
 
-  const handleReport = async (reason: string, note: string) => {
-    const result = await createCommentReport(comment.material_id, comment.id, reason, note);
+  const handleReport = async (reason: string) => {
+    const result = await createCommentReport(comment.id, reason);
     if (!result.success) {
       setError(result.error || "Failed to submit report");
     } else {
@@ -147,17 +148,19 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
             >
               {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsReportOpen(true)}
-              className="h-8 w-8 p-0 text-muted-foreground hover:text-warning hover:bg-warning/10"
-            >
-              <Flag className="h-4 w-4" />
-            </Button>
+            {!isBanned && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsReportOpen(true)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-warning hover:bg-warning/10"
+              >
+                <Flag className="h-4 w-4" />
+              </Button>
+            )}
           </div>
         )}
-        {!isOwner && !isEditing && (
+        {!isOwner && !isEditing && !isBanned && (
           <div className="flex items-center gap-1 shrink-0">
             <Button
               variant="ghost"
@@ -224,7 +227,7 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
         isOpen={isReportOpen}
         onClose={() => setIsReportOpen(false)}
         onSubmit={handleReport}
-        materialName={`Comment by ${getDisplayName(comment)}`}
+        contentName={`Comment by ${getDisplayName(comment)}`}
         title="Report Comment"
       />
     </div>

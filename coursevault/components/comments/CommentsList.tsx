@@ -12,6 +12,7 @@ interface CommentsListProps {
   initialComments: CommentWithUser[];
   currentUserId: string | null;
   hasExistingComment: boolean;
+  isBanned: boolean;
 }
 
 export default function CommentsList({
@@ -19,6 +20,7 @@ export default function CommentsList({
   initialComments,
   currentUserId,
   hasExistingComment,
+  isBanned,
 }: CommentsListProps) {
   const router = useRouter();
   const [comments, setComments] = useState(initialComments);
@@ -45,12 +47,18 @@ export default function CommentsList({
 
   return (
     <div className="space-y-6">
-      {currentUserId ? (
+      {currentUserId && !isBanned ? (
         <CommentForm
           materialId={materialId}
           hasExistingComment={userHasCommented}
           onCommentAdded={handleCommentAdded}
         />
+      ) : isBanned ? (
+        <div className="p-4 rounded-lg border border-destructive/20 bg-destructive/5">
+          <p className="text-sm text-destructive text-center">
+            Your account is restricted from commenting.
+          </p>
+        </div>
       ) : (
         <div className="p-4 rounded-lg border border-border bg-muted/50">
           <p className="text-sm text-muted-foreground text-center">
@@ -73,6 +81,7 @@ export default function CommentsList({
               key={comment.id}
               comment={comment}
               isOwner={currentUserId === comment.user_id}
+              isBanned={isBanned}
               onUpdated={handleCommentUpdated}
               onDeleted={handleCommentDeleted}
             />

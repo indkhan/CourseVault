@@ -19,6 +19,7 @@ import {
 import FileUploader from "@/components/FileUploader";
 import { getCourses } from "@/lib/actions/courses";
 import { createMaterial, uploadFileToStorage } from "@/lib/actions/upload";
+import { getCurrentUserStatus } from "@/lib/actions/reports";
 
 function buildSemesters(latestYear: number): string[] {
   const out: string[] = [];
@@ -51,6 +52,7 @@ const EXAM_TYPES = [
 export default function UploadPage() {
   const router = useRouter();
   const [authChecking, setAuthChecking] = useState(true);
+  const [isBanned, setIsBanned] = useState(false);
   const [courses, setCourses] = useState<Array<{ id: string; name: string }>>([]);
   const [coursesLoading, setCoursesLoading] = useState(true);
   const [coursesError, setCoursesError] = useState<string>("");
@@ -72,6 +74,11 @@ export default function UploadPage() {
       if (!user) {
         router.push("/auth?next=/upload&notice=login_required");
         return;
+      }
+      // Check if user is banned
+      const status = await getCurrentUserStatus();
+      if (status?.is_banned) {
+        setIsBanned(true);
       }
       setAuthChecking(false);
     };
@@ -187,6 +194,14 @@ export default function UploadPage() {
           Share your notes, exams, or other course materials with fellow students.
         </p>
 
+        {isBanned ? (
+          <div className="p-6 rounded-lg border border-destructive/20 bg-destructive/5 text-center">
+            <p className="text-destructive font-medium">Your account is restricted</p>
+            <p className="text-sm text-muted-foreground mt-2">
+              You are not allowed to upload materials at this time.
+            </p>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Title */}
           <div className="space-y-2">
@@ -331,6 +346,7 @@ export default function UploadPage() {
             )}
           </Button>
         </form>
+        )}
       </div>
     </div>
   );

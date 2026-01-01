@@ -1,7 +1,7 @@
 export type MaterialType = 'notes' | 'slides' | 'exam' | 'cheatsheet' | 'assignment' | 'code' | 'other';
 export type ExamType = 'final' | 'midterm' | 'quiz' | 'assignment' | 'unknown';
 export type ReportReason = 'copyright' | 'wrong_course' | 'low_quality' | 'illegal';
-export type UserRole = 'user' | 'admin';
+export type UserRole = 'user' | 'moderator' | 'admin';
 
 export interface User {
   id: string;
@@ -9,6 +9,7 @@ export interface User {
   display_name: string | null;
   is_anonymous: boolean;
   role: UserRole;
+  is_banned: boolean;
   created_at: string;
 }
 
@@ -46,11 +47,21 @@ export interface Vote {
 
 export interface Report {
   id: string;
-  material_id: string;
   reporter_id: string;
-  reason: ReportReason;
-  comment: string | null;
+  target_type: 'material' | 'comment';
+  target_id: string;
+  reason: string;
   created_at: string;
+}
+
+export interface ReportWithDetails extends Report {
+  reporter_email: string;
+  // For material reports
+  material_title?: string;
+  material_id?: string;
+  // For comment reports
+  comment_content?: string;
+  comment_material_id?: string;
 }
 
 export interface MaterialWithCourse extends Material {

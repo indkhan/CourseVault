@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCommentsByMaterial } from "@/lib/actions/comments";
+import { getCurrentUserStatus } from "@/lib/actions/reports";
 import CommentsList from "./CommentsList";
 
 interface CommentsSectionProps {
@@ -11,6 +12,7 @@ export default async function CommentsSection({ materialId }: CommentsSectionPro
   const { data: { user } } = await supabase.auth.getUser();
 
   const comments = await getCommentsByMaterial(materialId);
+  const userStatus = await getCurrentUserStatus();
 
   const userComment = user
     ? comments.find((c) => c.user_id === user.id) || null
@@ -30,6 +32,7 @@ export default async function CommentsSection({ materialId }: CommentsSectionPro
         initialComments={comments}
         currentUserId={user?.id || null}
         hasExistingComment={!!userComment}
+        isBanned={userStatus?.is_banned ?? false}
       />
     </div>
   );
