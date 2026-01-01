@@ -2,8 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Loader2, Pencil, Trash2, X, Check } from "lucide-react";
+import { Loader2, Pencil, Trash2, X, Check, Flag } from "lucide-react";
 import { updateComment, deleteComment, type CommentWithUser } from "@/lib/actions/comments";
+import ReportModal from "@/components/ReportModal";
+import { createCommentReport } from "@/lib/actions/reports";
 
 const MAX_LENGTH = 500;
 
@@ -46,6 +48,7 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
   const [editContent, setEditContent] = useState(comment.content);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+  const [isReportOpen, setIsReportOpen] = useState(false);
 
   const charCount = editContent.length;
   const isOverLimit = charCount > MAX_LENGTH;
@@ -85,6 +88,15 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
         setError(result.error || "Failed to delete comment");
       }
     });
+  };
+
+  const handleReport = async (reason: string, note: string) => {
+    const result = await createCommentReport(comment.material_id, comment.id, reason, note);
+    if (!result.success) {
+      setError(result.error || "Failed to submit report");
+    } else {
+      setIsReportOpen(false);
+    }
   };
 
   const handleCancelEdit = () => {
@@ -134,6 +146,26 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
               className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
             >
               {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsReportOpen(true)}
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-warning hover:bg-warning/10"
+            >
+              <Flag className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+        {!isOwner && !isEditing && (
+          <div className="flex items-center gap-1 shrink-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsReportOpen(true)}
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-warning hover:bg-warning/10"
+            >
+              <Flag className="h-4 w-4" />
             </Button>
           </div>
         )}
@@ -187,6 +219,14 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
           <p className="text-xs text-destructive">{error}</p>
         </div>
       )}
+
+      <ReportModal
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        onSubmit={handleReport}
+        materialName={`Comment by ${getDisplayName(comment)}`}
+        title="Report Comment"
+      />
     </div>
   );
 }
