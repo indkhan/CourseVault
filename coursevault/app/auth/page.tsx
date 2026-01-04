@@ -41,11 +41,17 @@ function AuthPageContent() {
 
   const tryRedirectIfSessionExists = async () => {
     const supabase = createClient();
-    const { data } = await supabase.auth.getSession();
+    const { data, error } = await supabase.auth.getSession();
+
+    // Clear stale/invalid refresh tokens so the next auth attempt succeeds.
+    if (error?.code === "refresh_token_not_found" || error?.code === "invalid_refresh_token") {
+      await supabase.auth.signOut({ scope: "local" });
+      return;
+    }
+
     if (data.session) {
       setEmailConfirmationNeeded(false);
       router.push(next);
-      router.refresh();
     }
   };
 
@@ -134,14 +140,28 @@ function AuthPageContent() {
         }
 
         if (isLogin) {
-          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          router.prefetch(next);
+
+          const attemptLogin = async () =>
+            supabase.auth.signInWithPassword({ email, password });
+
+          let { error } = await attemptLogin();
+
+          // If a stale refresh token exists, clear it locally and retry once.
+          if (
+            error?.code === "refresh_token_not_found" ||
+            error?.code === "invalid_refresh_token"
+          ) {
+            await supabase.auth.signOut({ scope: "local" });
+            ({ error } = await attemptLogin());
+          }
+
           if (error) {
             setError(error.message || "Authentication failed");
             return;
           }
 
           router.push(next);
-          router.refresh();
         } else {
           const { data, error } = await supabase.auth.signUp({
             email,
