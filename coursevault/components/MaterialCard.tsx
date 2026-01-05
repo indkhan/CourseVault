@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ThumbsUp, ThumbsDown, Download, FileText, FileImage, FileCode, File } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Download, FileText, FileImage, FileCode, File, Flag } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Material } from "@/types";
 import { getUserVote, vote } from "@/lib/actions/votes";
 import { createClient } from "@/lib/supabase/client";
+import ReportModal from "@/components/ReportModal";
 
 interface MaterialCardProps {
   material: Material;
@@ -34,6 +35,7 @@ export default function MaterialCard({
   const [downvotes, setDownvotes] = useState(material.downvotes);
   const [isVoting, setIsVoting] = useState(false);
   const [isAuthed, setIsAuthed] = useState<boolean | null>(null);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   const FileIcon = getFileIcon(material.file_type);
 
@@ -125,6 +127,7 @@ export default function MaterialCard({
   };
 
   return (
+    <>
     <Card className="card-hover border border-border">
       <CardContent className="p-5">
         <div className="flex items-start gap-4">
@@ -182,15 +185,37 @@ export default function MaterialCard({
                 </button>
               </div>
               
-              <Button variant="ghost" size="sm" onClick={handleDownload} className="ml-auto">
-                <Download className="h-4 w-4 mr-1.5" />
-                Download
-              </Button>
+              <div className="flex items-center gap-2 ml-auto">
+                <Button variant="ghost" size="sm" onClick={handleDownload}>
+                  <Download className="h-4 w-4 mr-1.5" />
+                  Download
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => {
+                    if (!requireAuth()) return;
+                    setIsReportModalOpen(true);
+                  }}
+                  className="text-muted-foreground hover:text-warning"
+                >
+                  <Flag className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </CardContent>
     </Card>
+
+    <ReportModal
+      isOpen={isReportModalOpen}
+      onClose={() => setIsReportModalOpen(false)}
+      targetType="material"
+      targetId={material.id}
+      targetName={material.title || material.file_name}
+    />
+    </>
   );
 }
 

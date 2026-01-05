@@ -108,37 +108,30 @@ export type Database = {
       }
       reports: {
         Row: {
-          comment: string | null
-          created_at: string | null
           id: string
-          material_id: string | null
-          reason: Database["public"]["Enums"]["report_reason"]
-          reporter_id: string | null
+          reporter_id: string
+          target_type: string
+          target_id: string
+          reason: string
+          created_at: string
         }
         Insert: {
-          comment?: string | null
-          created_at?: string | null
           id?: string
-          material_id?: string | null
-          reason: Database["public"]["Enums"]["report_reason"]
-          reporter_id?: string | null
+          reporter_id: string
+          target_type: string
+          target_id: string
+          reason: string
+          created_at?: string
         }
         Update: {
-          comment?: string | null
-          created_at?: string | null
           id?: string
-          material_id?: string | null
-          reason?: Database["public"]["Enums"]["report_reason"]
-          reporter_id?: string | null
+          reporter_id?: string
+          target_type?: string
+          target_id?: string
+          reason?: string
+          created_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "reports_material_id_fkey"
-            columns: ["material_id"]
-            isOneToOne: false
-            referencedRelation: "materials"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "reports_reporter_id_fkey"
             columns: ["reporter_id"]
