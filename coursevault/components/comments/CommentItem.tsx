@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Pencil, Trash2, X, Check, Flag } from "lucide-react";
 import { updateComment, deleteComment, type CommentWithUser } from "@/lib/actions/comments";
 import ReportModal from "@/components/ReportModal";
-import { createCommentReport } from "@/lib/actions/reports";
 
 const MAX_LENGTH = 500;
 
@@ -90,14 +89,6 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
     });
   };
 
-  const handleReport = async (reason: string, note: string) => {
-    const result = await createCommentReport(comment.material_id, comment.id, reason, note);
-    if (!result.success) {
-      setError(result.error || "Failed to submit report");
-    } else {
-      setIsReportOpen(false);
-    }
-  };
 
   const handleCancelEdit = () => {
     setIsEditing(false);
@@ -223,9 +214,9 @@ export default function CommentItem({ comment, isOwner, onUpdated, onDeleted }: 
       <ReportModal
         isOpen={isReportOpen}
         onClose={() => setIsReportOpen(false)}
-        onSubmit={handleReport}
-        materialName={`Comment by ${getDisplayName(comment)}`}
-        title="Report Comment"
+        targetType="comment"
+        targetId={comment.id}
+        targetName={`Comment by ${getDisplayName(comment)}`}
       />
     </div>
   );

@@ -19,36 +19,55 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/toast";
 
 interface ReportModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (reason: string, comment: string) => void;
-  materialName?: string;
-  title?: string;
+  targetType: 'material' | 'comment';
+  targetId: string;
+  targetName?: string;
 }
 
 const REPORT_REASONS = [
-  { value: "copyright", label: "Copyright Violation" },
-  { value: "wrong_course", label: "Wrong Course" },
-  { value: "low_quality", label: "Low Quality" },
-  { value: "illegal", label: "Illegal Content" },
+  { value: "spam", label: "Spam" },
+  { value: "inappropriate", label: "Inappropriate content" },
+  { value: "harassment", label: "Harassment / hate" },
+  { value: "copyright", label: "Copyright violation" },
+  { value: "other", label: "Other" },
 ];
 
-export default function ReportModal({ isOpen, onClose, onSubmit, materialName, title }: ReportModalProps) {
+export default function ReportModal({ isOpen, onClose, targetType, targetId, targetName }: ReportModalProps) {
   const [reason, setReason] = useState("");
-  const [comment, setComment] = useState("");
+  const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showToast } = useToast();
 
   const handleSubmit = async () => {
     if (!reason) return;
     
     setIsSubmitting(true);
     try {
-      await onSubmit(reason, comment);
-      setReason("");
-      setComment("");
-      onClose();
+      const { submitReport } = await import("@/lib/actions/reports");
+      
+      const fullReason = reason === "other" && description
+        ? `Other: ${description}`
+        : description
+        ? `${reason}: ${description}`
+        : reason;
+      
+      const result = await submitReport(targetType, targetId, fullReason);
+      
+      if (result.success) {
+        showToast("Report submitted. Thank you for helping keep the platform safe.", "success");
+        setReason("");
+        setDescription("");
+        onClose();
+      } else {
+        showToast(result.error || "Failed to submit report", "error");
+      }
+    } catch (error) {
+      showToast("An unexpected error occurred", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -58,10 +77,10 @@ export default function ReportModal({ isOpen, onClose, onSubmit, materialName, t
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md backdrop-blur-md bg-background/80">
         <DialogHeader>
-          <DialogTitle>{title ?? "Report Material"}</DialogTitle>
+          <DialogTitle>Report content</DialogTitle>
           <DialogDescription>
-            {materialName && (
-              <span className="block mt-1 font-medium text-foreground">"{materialName}"</span>
+            {targetName && (
+              <span className="block mt-1 font-medium text-foreground">"{targetName}"</span>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -84,12 +103,14 @@ export default function ReportModal({ isOpen, onClose, onSubmit, materialName, t
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="comment">Additional Comments (optional)</Label>
+            <Label htmlFor="description">
+              {reason === "other" ? "Describe the issue" : "Describe the issue in detail (optional)"}
+            </Label>
             <Textarea
-              id="comment"
-              placeholder="Provide more details..."
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
+              id="description"
+              placeholder="Describe the issue…"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
               rows={3}
             />
           </div>

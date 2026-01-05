@@ -11,7 +11,6 @@ import VoteControls from "@/components/VoteControls";
 import ReportModal from "@/components/ReportModal";
 import { incrementDownloadCount } from "@/lib/actions/materials";
 import { getFileUrl } from "@/lib/actions/upload";
-import { createReport } from "@/lib/actions/reports";
 import { getUserVote } from "@/lib/actions/votes";
 import { createClient } from "@/lib/supabase/client";
 
@@ -98,10 +97,6 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
     }
   };
 
-  const handleReport = async (reason: string, comment: string) => {
-    await createReport(material.id, reason, comment);
-    setIsReportModalOpen(false);
-  };
 
   return (
     <div className="page-container py-8">
@@ -239,8 +234,9 @@ export default function MaterialPageClient({ material }: MaterialPageClientProps
       <ReportModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
-        onSubmit={handleReport}
-        materialName={material.file_name}
+        targetType="material"
+        targetId={material.id}
+        targetName={material.title || material.file_name}
       />
     </div>
   );
